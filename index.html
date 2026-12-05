@@ -212,13 +212,16 @@ a.tag,.tag[data-go]{cursor:pointer}
 #svmenu button.on{background:rgba(255,255,255,.15);font-weight:700}
 .dur{position:absolute;right:6px;bottom:6px;z-index:2;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.3;padding:2px 6px;border-radius:5px;direction:ltr;unicode-bidi:isolate;pointer-events:none}
 .dur:empty{display:none}
-.vc{content-visibility:auto;contain-intrinsic-size:auto 230px}
-#m.on.mini{display:flex;inset:auto 10px 84px auto;width:min(230px,58vw);height:auto;overflow:hidden;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);background:#000;padding:0;animation:none;z-index:45}
+#m.on.mini{display:flex;inset:auto 10px 84px auto;width:min(230px,58vw);touch-action:none;height:auto;overflow:hidden;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);background:#000;padding:0;animation:none;z-index:45}
 #m.on.mini>*:not(.top){display:none}
 #m.on.mini .info,#m.on.mini .end,#m.on.mini #end,#m.on.mini .sgg,#m.on.mini .chr{display:none}
 #m.on.mini .top{position:relative;padding:0}
 #m.on.mini .bar{position:absolute;top:4px;left:4px;z-index:2}
 #m.on.mini .bar .x{background:rgba(0,0,0,.6);color:#fff}
+#m.on.mini.big{width:min(340px,86vw)}
+#m.on.mini .pl{position:relative}
+#m.on.mini .pl::after{content:'';position:absolute;inset:0;z-index:1}
+#m:not(.mini) #mz{display:none}
 .tw{background:var(--bg);color:var(--ink);border-radius:var(--r);padding:4px 0 10px}
 .tw,.tw *{box-sizing:border-box}
 .tsec{font-weight:800;font-size:15px;margin:18px 2px 10px;color:var(--ink)}
@@ -260,6 +263,16 @@ a.tag,.tag[data-go]{cursor:pointer}
 .tpick{display:flex;flex-wrap:wrap;gap:8px}
 .tpc{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer}
 .tpc.on{background:var(--pri);color:var(--onpri);border-color:transparent;font-weight:700}
+.tsh-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:12px;box-shadow:var(--sh)}
+.tsh-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.tsh-h .av{width:46px;height:46px;flex:0 0 46px}
+.tsh-h b{display:block;font-size:15px}
+.tsh-h small{color:var(--mu);font-size:12px}
+.tpl-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 12px}
+.tpl{flex:0 0 150px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:start;background:var(--pril);border:0;border-radius:var(--r2);padding:12px;cursor:pointer;color:var(--ink);font:inherit}
+.tpl span{font-size:20px}
+.tpl b{font-size:13px;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tpl small{color:var(--mu);font-size:11px}
 </style>
 </head>
 <body>
@@ -299,7 +312,7 @@ a.tag,.tag[data-go]{cursor:pointer}
 
 <div id="m">
   <div class="top">
-    <div class="bar"><button class="x" id="mx" aria-label="إغلاق">✕</button></div>
+    <div class="bar"><button class="x" id="mx" aria-label="إغلاق">✕</button><button class="x" id="mz" aria-label="تكبير/تصغير">⤢</button></div>
     <div class="pl"><div id="yt"></div>
       <div class="end" id="end"><div id="endt" style="font-weight:700;font-size:17px"></div>
         <div class="acts"><button class="btn" id="nx">التالي</button><button class="btn g" id="rp">إعادة</button></div></div>
@@ -12425,30 +12438,39 @@ function vgHtml(cls,items,fn){
 }
 function vgMeasure(w){
   const g=w.querySelector('.vgg');if(!g||!g.firstElementChild)return false;
+  g.style.gridAutoRows='auto';
   const cs=getComputedStyle(g);
   VG.cols=Math.max(1,cs.gridTemplateColumns.split(' ').length);
   VG.rowGap=parseFloat(cs.rowGap)||0;
-  VG.rowH=g.firstElementChild.offsetHeight+VG.rowGap;
+  const h=Math.round(g.firstElementChild.getBoundingClientRect().height);
+  VG.cardH=h;
+  VG.rowH=h+VG.rowGap;
+  g.style.gridAutoRows=h+'px';
   return VG.rowH>0;
 }
 function vgUpdate(){
   const w=document.querySelector('.vgw');if(!w||!VG.items)return;
-  if(!vgMeasure(w))return;
+  if(!VG.rowH&&!vgMeasure(w))return;
   const g=w.querySelector('.vgg'),top=w.querySelector('.vgt'),bot=w.querySelector('.vgb');
   const total=Math.ceil(VG.items.length/VG.cols);
   const rect=w.getBoundingClientRect();
-  const startRow=Math.max(0,Math.floor(-rect.top/VG.rowH)-2);
-  const endRow=Math.min(total,startRow+Math.ceil(window.innerHeight/VG.rowH)+4);
+  const vTop=Math.max(0,Math.floor(-rect.top/VG.rowH));
+  const vBot=Math.min(total,vTop+Math.ceil(window.innerHeight/VG.rowH)+1);
+  /* لو الشاشة لسه جوه النطاق المرسوم بهامش، ما نعيدش الرسم (ده بيمنع التقطيع وقت السكرول) */
+  if(VG.s>=0&&vTop>=VG.s+2&&vBot<=VG.e-2&&VG.s<=vTop){top.style.height=(VG.s*VG.rowH)+'px';bot.style.height=((total-VG.e)*VG.rowH)+'px';return}
+  const startRow=Math.max(0,vTop-6);
+  const endRow=Math.min(total,vBot+6);
   if(startRow===VG.s&&endRow===VG.e){top.style.height=(startRow*VG.rowH)+'px';bot.style.height=((total-endRow)*VG.rowH)+'px';return}
   VG.s=startRow;VG.e=endRow;
   const a=startRow*VG.cols,b=Math.min(VG.items.length,endRow*VG.cols);
   g.innerHTML=VG.items.slice(a,b).map((x,k)=>VG.fn(x,a+k)).join('');
+  g.style.gridAutoRows=VG.cardH+'px';
   top.style.height=(startRow*VG.rowH)+'px';
   bot.style.height=((total-endRow)*VG.rowH)+'px';
 }
 function vgSync(){
   const w=document.querySelector('.vgw');if(!w){VG.items=null;return}
-  VG.s=-1;VG.e=-1;vgMeasure(w);vgUpdate();
+  VG.s=-1;VG.e=-1;VG.rowH=0;vgUpdate();
 }
 window.addEventListener('scroll',()=>{if(VG.t)return;VG.t=requestAnimationFrame(()=>{VG.t=0;vgUpdate()})},{passive:true});
 window.addEventListener('resize',()=>{clearTimeout(VG.rz);VG.rz=setTimeout(vgSync,150)},{passive:true});
@@ -12557,10 +12579,9 @@ $('#view').onclick=e=>{
   if(g==='course'||g==='sheikh'){navd=true;$('#q').value='';const h=g+'/'+r.dataset.id;if(location.hash==='#'+h)render();else location.hash=h;return}
   if(g==='feed'){flat=feedL;curC=null;open(+r.dataset.i);return}
   if(g==='tt'){location.hash=r.dataset.id?'treat/'+r.dataset.id:'treat';return}
-  if(g==='tlesson'){openTreat(r.dataset.id,+r.dataset.i);return}
+  if(g==='tlesson'){openTreat(r.dataset.t,+r.dataset.i,r.dataset.s);return}
   if(g==='tnext'){const L=lessonsOf(r.dataset.id),n=L.findIndex(x=>!tr.done[x.id]);openTreat(r.dataset.id,n<0?0:n);return}
   if(g==='tshort'){const S=topicIndex()[r.dataset.id].shorts;flat=S;curC=null;openSV(+r.dataset.i);return}
-  if(g==='tpt'){tr.pt=r.dataset.id;saveTr();render();return}
   if(g==='short'){flat=shortsL;curC=null;open(+r.dataset.i);return}
   if(g==='shuffle'){seed=Math.random()*1e5|0;render();return}
   if(g==='hist'){flat=histL.map(h=>({id:h.id,t:h.t,k:h.k||'h:'+h.id,by:h.by,short:!!h.short}));curC=null;open(+r.dataset.i);return}
@@ -12770,21 +12791,27 @@ function treatTopics(){
 function treatDetail(id){
   const T=TOPICS.find(t=>t.id===id);if(!T)return treatTopics();
   const I=topicIndex()[id],L=I.vids,d=L.filter(x=>tr.done[x.id]).length;
-  const nextI=L.findIndex(x=>!tr.done[x.id]);
+  const shKeys=[...new Set([...I.courses.map(c=>c.by),...L.map(x=>x.by)])];
+  const sec=shKeys.map(by=>{
+    const sh=findSh(by)||{name:by},vs=L.filter(x=>x.by===by),cs=I.courses.filter(c=>c.by===by);
+    const dn=vs.filter(x=>tr.done[x.id]).length;
+    return `<section class="tsh-card">
+      <div class="tsh-h"><div class="av">${avatar(sh)}</div><div style="flex:1;min-width:0"><b>${esc(sh.name)}</b><small>${cs.length} قايمة · ${vs.length} فيديو · ${dn} خلصوا</small></div></div>
+      ${cs.length?`<div class="tpl-strip">`+cs.map(c=>`<button class="tpl" data-go="course" data-id="${c.id}"><span>📚</span><b>${esc(c.title)}</b><small>قايمة تشغيل</small></button>`).join('')+`</div>`:''}
+      <div class="tlist">`+(vs.length?'':'<small style="color:var(--mu)">الفيديوهات دي في القوائم اللي فوق</small>')+vs.map((x,i)=>`<button class="tl ${tr.done[x.id]?'d':''}" data-go="tlesson" data-t="${id}" data-s="${by}" data-i="${i}"><span class="tn">${tr.done[x.id]?'✓':i+1}</span><span class="tt"><b>${esc(x.t)}</b></span></button>`).join('')+`</div>
+    </section>`;
+  }).join('');
   return `<button class="tback" data-go="tt" data-id="">← كل المواضيع</button>
-  <div class="thead"><span class="te">${T.e}</span><div><b>${T.n}</b><small>${d} من ${L.length} درس خلصوا</small></div></div>
+  <div class="thead"><span class="te">${T.e}</span><div><b>${T.n}</b><small>${d} من ${L.length} فيديو خلصوا</small></div></div>
   <div class="tbar big"><i style="width:${L.length?Math.round(d/L.length*100):0}%"></i></div>
-  ${L.length?`<button class="tgo" data-go="tnext" data-id="${id}">${nextI<0?'راجع الدورة من الأول':'ابدأ الدرس التالي ▶'}</button>`:''}
-  <div class="tsec">الدورة</div><div class="tlist">`+L.map((x,i)=>`<button class="tl ${tr.done[x.id]?'d':''}" data-go="tlesson" data-id="${id}" data-i="${i}"><span class="tn">${tr.done[x.id]?'✓':i+1}</span><span class="tt"><b>${esc(x.t)}</b><small>${esc((findSh(x.by)||{}).name||'')}</small></span></button>`).join('')+`</div>`
-  +(I.shorts.length?`<div class="tsec">شورتس للموضوع</div><div class="tstrip">`+I.shorts.slice(0,40).map((x,i)=>`<button class="tsh" data-go="tshort" data-id="${id}" data-i="${i}">${thumb(x.id,1)}<span>${esc(vtitle(x))}</span></button>`).join('')+`</div>`:'')
-  +(I.courses.length?`<div class="tsec">دورات في الموضوع</div><div class="grid">`+I.courses.slice(0,30).map(c=>crsCard(c)).join('')+`</div>`:'');
+  ${sec}
+  ${I.shorts.length?`<div class="tsec">شورتس للموضوع</div><div class="tstrip">`+I.shorts.slice(0,40).map((x,i)=>`<button class="tsh" data-go="tshort" data-id="${id}" data-i="${i}">${thumb(x.id,1)}<span>${esc(vtitle(x))}</span></button>`).join('')+`</div>`:''}`;
 }
 function treatPage(id){
-  const pick=`<div class="tpick">`+[['','تابع التطبيق']].concat(THEMES.map(t=>[t.id,t.n])).map(([v,n])=>`<button class="tpc ${tr.pt===v?'on':''}" data-go="tpt" data-id="${v}">${n}</button>`).join('')+`</div>`;
-  return `<div class="tw" style="${tr.pt?themeVars(tr.pt):''}">${id?treatDetail(id):treatXP()+treatTopics()+'<div class="tsec">ستايل الصفحة</div>'+pick}</div>`;
+  return `<div class="tw">${id?treatDetail(id):treatXP()+treatTopics()}</div>`;
 }
-function openTreat(id,i){
-  const L=lessonsOf(id);if(!L.length)return;
+function openTreat(id,i,by){
+  let L=lessonsOf(id);if(by)L=L.filter(x=>x.by===by);if(!L.length)return;
   flat=L;curC='treat:'+id;treatCtx=null;
   open(i);
 }
@@ -12859,8 +12886,24 @@ function closeM(){
   fullCloseM();
 }
 $('#mx').onclick=closeM;
+let mdrag=null,mMoved=false,mpos=null;
+function miniPlace(){const m=$('#m');if(!mpos){m.style.left=m.style.top='';m.style.right=m.style.bottom='';return}m.style.left=mpos.x+'px';m.style.top=mpos.y+'px';m.style.right=m.style.bottom='auto'}
+$('#mz').onclick=e=>{e.stopPropagation();$('#m').classList.toggle('big')};
+$('#m').addEventListener('pointerdown',e=>{
+  const m=$('#m');if(!m.classList.contains('mini')||e.target.closest('button'))return;
+  const r=m.getBoundingClientRect();mdrag={dx:e.clientX-r.left,dy:e.clientY-r.top};mMoved=false;
+});
+window.addEventListener('pointermove',e=>{
+  if(!mdrag)return;const m=$('#m');
+  const x=Math.min(innerWidth-m.offsetWidth-4,Math.max(4,e.clientX-mdrag.dx));
+  const y=Math.min(innerHeight-m.offsetHeight-4,Math.max(4,e.clientY-mdrag.dy));
+  if(!mMoved&&Math.abs(x-m.getBoundingClientRect().left)<3&&Math.abs(y-m.getBoundingClientRect().top)<3)return;
+  mMoved=true;mpos={x,y};miniPlace();
+});
+window.addEventListener('pointerup',()=>{mdrag=null});
 $('#m').addEventListener('click',e=>{
-  if($('#m').classList.contains('mini')&&!e.target.closest('#mx')){$('#m').classList.remove('mini');return}
+  if(mMoved){mMoved=false;return}
+  if($('#m').classList.contains('mini')&&!e.target.closest('#mx')&&!e.target.closest('#mz')){$('#m').classList.remove('mini');return}
   const r=e.target.closest('[data-go]');if(!r||e.target.closest('#sb'))return;
   if(r.dataset.go==='sug'){const x=sugL[+r.dataset.i];if(!x)return;if(x.cfi!=null)open(x.cfi);else{curC=null;flat=[x];open(0)}}
   else if(r.dataset.go==='chan'){const by=cur&&cur.by;if(by){closeM();navd=true;location.hash='sheikh/'+by}}
