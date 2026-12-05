@@ -192,14 +192,12 @@ a.tag,.tag[data-go]{cursor:pointer}
 #sv{position:fixed;inset:0;z-index:30;background:#000;display:none}
 #sv.on{display:block}
 #svs{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#000}
-#svpeek{position:absolute;left:0;right:0;top:0;height:100%;background:#000;will-change:transform}
-#svpeek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#svh{position:absolute;left:0;right:0;top:0;height:100%;background:#000;overflow:hidden;will-change:transform;z-index:2}
-#svp{position:absolute;inset:0}
-#svh iframe{position:absolute;left:0;width:100%;top:-70px;height:calc(100% + 140px);border:0}
-#svg{position:absolute;inset:0;z-index:3}
+.svhd{position:absolute;left:0;right:0;top:0;height:100%;background:#000;overflow:hidden;will-change:transform}
+.svhd>div{position:absolute;inset:0}
+.svhd iframe{position:absolute;left:0;width:100%;top:0;height:100%;border:0}
+#svg{position:absolute;left:0;right:0;top:0;bottom:90px;z-index:3}
 #svx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:41;border:0;background:rgba(0,0,0,.45);color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
-#svi{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:70px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;pointer-events:none}
+#svi{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;padding:0 16px;color:#fff;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 #svi b{display:block;font-size:15px;line-height:1.6;margin-bottom:4px;font-weight:700}
 #svi span{font-size:13px;color:#dbe6ee}
 .dur{position:absolute;right:6px;bottom:6px;z-index:2;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.3;padding:2px 6px;border-radius:5px;direction:ltr;unicode-bidi:isolate;pointer-events:none}
@@ -223,8 +221,10 @@ a.tag,.tag[data-go]{cursor:pointer}
 </nav>
 <div id="sv">
   <div id="svs">
-    <div id="svpeek"></div>
-    <div id="svh"><div id="svp"></div><div id="svg"></div></div>
+    <div class="svhd" id="svh0"><div id="svp0"></div></div>
+    <div class="svhd" id="svh1"><div id="svp1"></div></div>
+    <div class="svhd" id="svh2"><div id="svp2"></div></div>
+    <div id="svg"></div>
   </div>
   <button id="svx" aria-label="إغلاق">✕</button>
   <div id="svi"><b id="svt"></b><span id="svn"></span></div>
@@ -3029,71 +3029,90 @@ $('#view').onclick=e=>{
    ============================================================ */
 
 /* ============================================================
-   الشورتس: سحب عمودي بالإيد (من غير سكرول أصلي)
+   الشورتس: 3 مشغّلات (الحالي + اللي قبله + اللي بعده) عشان الجاي يكون محمّل قبل ما تسحب
    ============================================================ */
-let svL=[],svCur=-1,svPlayer=null,autoSV=false,svBusy=false,sy=0,sdy=0,sdir=0,sMoved=false,sT=0;
+let svL=[],svCur=-1,svBusy=false,autoSV=false,sy=0,sdy=0,sdir=0,sMoved=false,sT=0;
+const svPl=[null,null,null],svSlot=[-1,-1,-1];
 const svH=()=>$('#svs').clientHeight||window.innerHeight;
+const svSlotOf=i=>((i%3)+3)%3;
 function svAnim(el,y,anim,ms){el.style.transition=anim?'transform '+(ms||280)+'ms ease':'none';el.style.transform='translateY('+y+'px)'}
-function svPeekSet(j){$('#svpeek').innerHTML=(j>=0&&j<svL.length)?thumb(svL[j].id,1):''}
-function svLoad(i){
-  svCur=i;const l=svL[i];
-  $('#svt').textContent=vtitle(l);const sh=findSh(l.by);$('#svn').textContent=sh?sh.name:'';
-  hTouch(l);
+function svSetAll(dy,anim,ms){
+  const h=svH();
+  for(let k=0;k<3;k++){
+    const el=$('#svh'+k),idx=svSlot[k];
+    if(idx<0){el.style.display='none';continue}
+    el.style.display='';
+    svAnim(el,(idx-svCur)*h+dy,anim,ms);
+  }
+}
+function svLoadSlot(k,n,play){
+  svSlot[k]=n;
+  if(svPl[k]&&svPl[k].loadVideoById){
+    try{play?svPl[k].loadVideoById(svL[n].id):svPl[k].cueVideoById(svL[n].id)}catch(e){}
+    return;
+  }
   ensureYT(()=>{
-    if(svPlayer&&svPlayer.loadVideoById){svPlayer.loadVideoById(l.id);return}
-    svPlayer=new YT.Player('svp',{videoId:l.id,
-      playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0},
-      events:{onStateChange:ev=>{if(ev.data===0)svStep(1,false)}}});
+    if(svPl[k]||svSlot[k]<0)return;
+    svPl[k]=new YT.Player('svp'+k,{videoId:svL[svSlot[k]].id,
+      playerVars:{autoplay:play?1:0,controls:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0},
+      events:{onStateChange:ev=>{if(ev.data===0&&svSlot[k]===svCur)svStep(1,false)}}});
+  });
+}
+function svShow(i){
+  const k=svSlotOf(i);
+  if(svSlot[k]===i){try{svPl[k]&&svPl[k].playVideo()}catch(e){}}
+  else svLoadSlot(k,i,true);
+  svCur=i;
+  const l=svL[i];
+  $('#svt').textContent=vtitle(l);
+  const sh=findSh(l.by);$('#svn').textContent=sh?sh.name:'';
+  hTouch(l);
+  [i-1,i+1].forEach(n=>{
+    if(n>=0&&n<svL.length&&svSlot[svSlotOf(n)]!==n)svLoadSlot(svSlotOf(n),n,false);
   });
 }
 function svStep(dir,fromDrag){
   const j=svCur+dir;
   if(svBusy||j<0||j>=svL.length)return false;
-  svBusy=true;sdir=dir;const h=svH(),peek=$('#svpeek');
-  if(!fromDrag){svPeekSet(j);peek.style.transition='none';peek.style.transform='translateY('+(dir*h)+'px)';void peek.offsetHeight}
-  svAnim($('#svh'),-dir*h,true);
-  svAnim(peek,0,true);
-  setTimeout(()=>{
-    svAnim($('#svh'),0,false);
-    svLoad(j);
-    setTimeout(()=>{svPeekSet(-1);svBusy=false},800);
-  },290);
+  svBusy=true;sdir=dir;
+  svSetAll(-dir*svH(),true,280);
+  setTimeout(()=>{svShow(j);svSetAll(0,false);svBusy=false},290);
   return true;
 }
 function openSV(i){
-  svL=flat.slice();svBusy=false;svCur=-1;
-  svPeekSet(-1);svAnim($('#svh'),0,false);svAnim($('#svpeek'),0,false);
+  svL=flat.slice();svSlot.fill(-1);svBusy=false;svCur=i;
   $('#sv').classList.add('on');
-  svLoad(i);
+  svShow(i);
+  svSetAll(0,false);
 }
 function closeSV(){
   if(!$('#sv').classList.contains('on'))return;
   $('#sv').classList.remove('on');
-  try{svPlayer&&svPlayer.stopVideo()}catch(e){}
-  svCur=-1;svBusy=false;svPeekSet(-1);
+  svPl.forEach(p=>{try{p&&p.pauseVideo()}catch(e){}});
+  svCur=-1;svBusy=false;
 }
 const svEl=$('#sv');
 svEl.addEventListener('touchstart',e=>{if(svBusy)return;sy=e.touches[0].clientY;sdy=0;sdir=0;sMoved=false;sT=Date.now()},{passive:true});
 svEl.addEventListener('touchmove',e=>{
   if(svBusy)return;
   const dy=e.touches[0].clientY-sy;
-  if(!sMoved){if(Math.abs(dy)<10)return;sMoved=true;sdir=dy<0?1:-1;const j=svCur+sdir;if(j>=0&&j<svL.length)svPeekSet(j)}
+  if(!sMoved){if(Math.abs(dy)<10)return;sMoved=true;sdir=dy<0?1:-1}
   e.preventDefault();
-  const h=svH(),j=svCur+sdir,edge=!(j>=0&&j<svL.length);
+  const j=svCur+sdir,edge=!(j>=0&&j<svL.length);
   sdy=edge?dy*0.3:dy;
-  svAnim($('#svh'),sdy,false);
-  const peek=$('#svpeek');peek.style.transition='none';peek.style.transform='translateY('+(sdir*h+sdy)+'px)';
+  svSetAll(sdy,false);
 },{passive:false});
 svEl.addEventListener('touchend',()=>{
   if(svBusy||!sMoved){sMoved=false;return}
   sMoved=false;
   const h=svH(),j=svCur+sdir,ok=j>=0&&j<svL.length,dt=Math.max(Date.now()-sT,1),fast=Math.abs(sdy)/dt>0.4;
   if(ok&&(Math.abs(sdy)>h*0.2||(fast&&Math.abs(sdy)>30))){svStep(sdir,true)}
-  else{svBusy=true;svAnim($('#svh'),0,true);svAnim($('#svpeek'),sdir*h,true);setTimeout(()=>{svPeekSet(-1);svBusy=false},290)}
+  else{svBusy=true;svSetAll(0,true,290);setTimeout(()=>{svBusy=false},290)}
 });
-svEl.addEventListener('touchcancel',()=>{if(!svBusy){svAnim($('#svh'),0,true);svPeekSet(-1)}sMoved=false});
+svEl.addEventListener('touchcancel',()=>{if(!svBusy)svSetAll(0,true,200);sMoved=false});
 $('#svg').onclick=()=>{
-  try{const st=svPlayer.getPlayerState();st===1?svPlayer.pauseVideo():svPlayer.playVideo()}catch(e){}
+  const p=svPl[svSlotOf(svCur)];
+  try{p.getPlayerState()===1?p.pauseVideo():p.playVideo()}catch(e){}
 };
 $('#svx').onclick=closeSV;
 
