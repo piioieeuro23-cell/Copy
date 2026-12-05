@@ -767,7 +767,9 @@ function search(q){
 const route=()=>{const [t,id,sub]=location.hash.slice(1).split('/');return {t,id,sub}};
 const bar=p=>`<div class="prog"><i style="width:${p}%"></i></div>`;
 const PLAY='<b><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></b>';
-const thumb=id=>id?`<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" onerror="this.remove()">`:'';
+const TQ=['maxresdefault','hq720','sddefault','hqdefault'];
+function tfix(im){const i=+im.dataset.q;if(i>=TQ.length-1){im.remove();return}im.dataset.q=i+1;im.src='https://i.ytimg.com/vi/'+im.dataset.id+'/'+TQ[i+1]+'.jpg'}
+const thumb=(id,big)=>id?`<img loading="lazy" alt="" data-id="${id}" data-q="${big?0:3}" src="https://i.ytimg.com/vi/${id}/${big?TQ[0]:TQ[3]}.jpg" onload="if(this.naturalWidth<=120)tfix(this)" onerror="tfix(this)">`:'';
 const avatar=sh=>sh.img?`<img src="${esc(sh.img)}" alt="" onerror="this.remove()">`:esc(sh.name.replace(/^(الشيخ|الدكتور|د\.|الأستاذ|شيخ)\s*/,'').trim().charAt(0));
 const cnt=t=>`${t.c} دورات${t.n?' · '+t.n+' فيديو':''}`;
 const shCard=sh=>`<div class="shc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div><div><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div></div>`;
@@ -805,7 +807,7 @@ function chanVideos(id){
 const shortsGrid=list=>list.length?`<div class="sg9">`+list.map((l,i)=>`<div class="sc9" data-go="short" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" onerror="this.remove()"><div class="scap">${esc(vtitle(l))}<br><span class="stl" data-vid="${l.id}" data-st="${l.id}">${statLine(l.id)}</span></div></div>`).join('')+`</div>`:empty('لسه مفيش شورتس.');
 let contL=[];
 function streak(){const d0=new Set(wd);let n=0,d=new Date();if(!d0.has(d.toDateString()))d=new Date(Date.now()-864e5);while(d0.has(d.toDateString())){n++;d=new Date(d-864e5)}return n}
-const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="feed" data-i="${i}"><div class="th big">${thumb(l.id)}${PLAY}</div>
+const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="feed" data-i="${i}"><div class="th big">${thumb(l.id,1)}${PLAY}</div>
   <div class="vi">${sh?`<div class="av s">${avatar(sh)}</div>`:''}<div><div class="vtt">${esc(vtitle(l))}</div>
   <div class="sub">${sh?esc(sh.name)+(st[l.id]?' · ':''):''}<span data-vid="${l.id}" data-st="${l.id}">${statLine(l.id)}</span></div></div></div></div>`};
 function render(){drawView();needStats()}
