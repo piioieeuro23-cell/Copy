@@ -656,8 +656,6 @@ const COURSES=Object.keys(RAW).flatMap(by=>RAW[by].split('\n').map((r,i)=>{const
 const VIDEOS=[];
 /* الشورتس: {v:'رابط الشورت', by:'id الشيخ'} */
 const SHORTS=[];
-/* YT_KEY (اختياري): مفتاح YouTube Data API — بيسرّع تحميل القوائم وبيكشف الشورتس تلقائياً. التطبيق شغال من غيره */
-const YT_KEY='';
 
 /* ============================================================
    أدوات
@@ -700,7 +698,6 @@ function warm(n){
   }
 }
 function runPl(pl){
-  if(YT_KEY){apiPl(pl).finally(()=>{plBusy--;pump()});return}
   ensureYT(()=>{
     const h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px;top:0;width:320px;height:200px';
     const d=document.createElement('div');h.appendChild(d);document.body.appendChild(h);
@@ -711,27 +708,8 @@ function runPl(pl){
     p=new YT.Player(d,{host:'https://www.youtube-nocookie.com',playerVars:{listType:'playlist',list:pl}});
   });
 }
-async function apiPl(pl){
-  try{
-    let ids=[],tok='';
-    do{const r=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${pl}&key=${YT_KEY}${tok?'&pageToken='+tok:''}`);
-      const j=await r.json();if(j.error)throw j.error;
-      (j.items||[]).forEach(i=>{const v=i.snippet.resourceId.videoId,t=i.snippet.title;if(t&&t!=='Private video'&&t!=='Deleted video'){ids.push(v);tic[v]=t}});
-      tok=j.nextPageToken||''}while(tok&&ids.length<500);
-    plc[pl]=ids;saveC();plState[pl]='ok';await markShorts(ids,pl);softRender();
-  }catch(e){plState[pl]='fail';softRender()}
-}
 const plBy={};COURSES.forEach(c=>c.weeks.forEach(w=>w.lessons.forEach(l=>{const p=plId(l.p||l.v);if(p)plBy[p]=c.by})));
 const isoSec=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):9999};
-async function markShorts(ids,pl){
-  if(!YT_KEY)return;
-  try{const need=ids.filter(i=>!(i in sho)&&!(('x'+i) in sho));let ch=false;
-    for(let i=0;i<need.length;i+=50){
-      const j=await ytapi('videos',{part:'contentDetails',id:need.slice(i,i+50).join(',')});
-      (j.items||[]).forEach(v=>{if(isoSec(v.contentDetails.duration)<=60){sho[v.id]=plBy[pl]||'';ch=true}else sho['x'+v.id]=0});
-    }
-    if(ch||need.length)wr('sho6',sho)}catch(e){console.warn('shorts',e)}
-}
 async function titles(ids){
   const need=(ids||[]).filter(i=>!tic[i]);
   for(let i=0;i<need.length;i+=6){
@@ -818,7 +796,7 @@ const bar=p=>`<div class="prog"><i style="width:${p}%"></i></div>`;
 const PLAY='<b><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></b>';
 const TQ=['maxresdefault','hq720','sddefault','hqdefault'];
 function tfix(im){const i=+im.dataset.q;if(i>=TQ.length-1){im.remove();return}im.dataset.q=i+1;im.src='https://i.ytimg.com/vi/'+im.dataset.id+'/'+TQ[i+1]+'.jpg'}
-const thumb=(id,big)=>id?`<img loading="lazy" alt="" data-id="${id}" data-q="${big?0:3}" src="https://i.ytimg.com/vi/${id}/${big?TQ[0]:TQ[3]}.jpg" onload="if(this.naturalWidth<=120)tfix(this)" onerror="tfix(this)">`:'';
+const thumb=(id,big)=>id?`<img loading="lazy" decoding="async" alt="" data-id="${id}" data-q="${big?0:3}" src="https://i.ytimg.com/vi/${id}/${big?TQ[0]:TQ[3]}.jpg" onload="if(this.naturalWidth<=120)tfix(this)" onerror="tfix(this)">`:'';
 const ini=sh=>esc(sh.name.replace(/^(الشيخ|الدكتور|د\.|الأستاذ|شيخ)\s*/,'').trim().charAt(0));
 const avatar=sh=>sh.img?`<img src="${esc(sh.img)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini(sh)}'))">`:ini(sh);
 const cnt=t=>`${t.c} دورات${t.n?' · '+t.n+' فيديو':''}`;
@@ -834,8 +812,6 @@ let covQ=[],covBusy=0,io;
 function paintCov(pl){document.querySelectorAll('.cov[data-pl="'+pl+'"]').forEach(el=>{if(!el.querySelector('img'))el.insertAdjacentHTML('afterbegin',thumb(cov[pl],1))})}
 async function fetchCov(pl){
   const u='https://www.youtube.com/playlist?list='+pl;
-  if(YT_KEY)try{const r=await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${pl}&key=${YT_KEY}`),j=await r.json(),t=j.items&&j.items[0]&&j.items[0].snippet.thumbnails,
-    m=t&&String(Object.values(t).map(x=>x.url).join(' ')).match(/\/vi\/([\w-]{11})\//);if(m){cov[pl]=m[1];wr('cov6',cov);paintCov(pl);return}}catch(e){}
   for(const ep of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){
     try{const j=await (await fetch(ep+encodeURIComponent(u))).json(),m=String(j.thumbnail_url||'').match(/\/vi\/([\w-]{11})\//);
       if(m){cov[pl]=m[1];wr('cov6',cov);paintCov(pl);return}}catch(e){}
@@ -882,9 +858,12 @@ const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="fe
   <div class="vi">${sh?`<div class="av s">${avatar(sh)}</div>`:''}<div><div class="vtt">${esc(vtitle(l))}</div>
   <div class="sub">${sh?esc(sh.name):''}</div></div></div></div>`};
 const shRow=sh=>`<div class="shc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div><div style="flex:1"><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div><button class="sbp ${isSub(sh.id)?'on':''}" data-go="sub" data-id="${sh.id}">${isSub(sh.id)?'✓ مشترك':'اشترك'}</button></div>`;
-function render(){drawView();needCovers()}
+let rT=0;
+function render(){clearTimeout(rT);rT=setTimeout(()=>{drawView();needCovers()},180)}
+let lastHTML='';
+const viewSetter=()=>({set innerHTML(h){if(h!==lastHTML){lastHTML=h;$('#view').innerHTML=h}}});
 function drawView(){
-  const q=$('#q').value.trim(),{t,id,sub}=route(),V=$('#view');
+  const q=$('#q').value.trim(),{t,id,sub}=route(),V=viewSetter();
   const tab=t==='subs'?'subs':t==='history'?'history':t==='shorts'?'shorts':(t==='courses'||t==='course'||t==='sheikh')?'courses':'home';
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===tab));
   if(q){
@@ -1088,9 +1067,6 @@ $('#st').onclick=e=>{if(e.target.id==='st')$('#st').classList.remove('on')};
    أدوات مساعدة + السجل + الاشتراكات
    ============================================================ */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3400)}
-async function ytapi(path,q){
-  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('key',YT_KEY);
-  const j=await (await fetch(u)).json();if(j.error)throw j.error;return j}
 
 /* ---------- سجل المشاهدة (محفوظ على الجهاز) ---------- */
 let hist=rd('h6','[]'),wd=rd('wd6','[]'),hTimer=null,histL=[],cur=null;
