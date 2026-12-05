@@ -2881,6 +2881,25 @@ function buildFeed(){
   VIDEOS.forEach(x=>{const id=ytId(x.v);add({id,t:x.t||'',k:'f:'+id,by:x.by})});
   return out.sort((a,b)=>rank(a.id)-rank(b.id));
 }
+function mixBy(list){
+  const groups={};
+  list.forEach(x=>{(groups[x.by]=groups[x.by]||[]).push(x)});
+  const keys=Object.keys(groups);
+  keys.forEach(k=>groups[k].sort((a,b)=>rank(a.id)-rank(b.id)));
+  const pos={};keys.forEach(k=>pos[k]=0);
+  const out=[];let last=null;
+  while(out.length<list.length){
+    let best=null,bs=Infinity;
+    keys.forEach(k=>{
+      if(pos[k]>=groups[k].length)return;
+      if(k===last&&keys.some(o=>o!==last&&pos[o]<groups[o].length))return;
+      const s=(pos[k]+1)/groups[k].length;
+      if(s<bs){bs=s;best=k}
+    });
+    out.push(groups[best][pos[best]++]);last=best;
+  }
+  return out;
+}
 const buildShorts=()=>{const seen=new Set(),out=[];
   SHORTS.map(x=>({id:ytId(x.v),t:x.t||'',by:x.by})).concat(Object.keys(sho).filter(i=>i.length===11&&sho[i]).map(i=>({id:i,t:tic[i]||'',by:sho[i]})))
    .forEach(x=>{if(x.id&&!seen.has(x.id)){seen.add(x.id);out.push({id:x.id,t:x.t,k:'s:'+x.id,by:x.by,short:1})}});return out};
@@ -2973,7 +2992,7 @@ function drawView(){
     return;
   }
   if(t==='shorts'){
-    setHead('شورتس','');shortsL=buildShorts();if(autoSV){autoSV=false;flat=shortsL;curC=null;V.innerHTML=shortsGrid(shortsL);openSV(0);return}V.innerHTML=shortsGrid(shortsL);
+    setHead('شورتس','');shortsL=mixBy(buildShorts());if(autoSV){autoSV=false;flat=shortsL;curC=null;V.innerHTML=shortsGrid(shortsL);openSV(0);return}V.innerHTML=shortsGrid(shortsL);
     return;
   }
   setHead('دوراتي','');feedL=buildFeed();warm(3);
