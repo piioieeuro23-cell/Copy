@@ -188,14 +188,13 @@ a.tag,.tag[data-go]{cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== شورتس بنظام السحب العمودي (زي تيك توك/يوتيوب) ===== */
+/* ===== شورتس بالسحب العمودي (تيك توك) ===== */
 #sv{position:fixed;inset:0;z-index:30;background:#000;display:none}
 #sv.on{display:block}
-#svs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#svs::-webkit-scrollbar{display:none}
-.sl{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
-.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#svh{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;background:#000;overflow:hidden}
+#svs{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#000}
+#svpeek{position:absolute;left:0;right:0;top:0;height:100%;background:#000;will-change:transform}
+#svpeek img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#svh{position:absolute;left:0;right:0;top:0;height:100%;background:#000;overflow:hidden;will-change:transform;z-index:2}
 #svp{position:absolute;inset:0}
 #svh iframe{position:absolute;left:0;width:100%;top:-70px;height:calc(100% + 140px);border:0}
 #svg{position:absolute;inset:0;z-index:3}
@@ -224,7 +223,7 @@ a.tag,.tag[data-go]{cursor:pointer}
 </nav>
 <div id="sv">
   <div id="svs">
-    <div id="svl"></div>
+    <div id="svpeek"></div>
     <div id="svh"><div id="svp"></div><div id="svg"></div></div>
   </div>
   <button id="svx" aria-label="إغلاق">✕</button>
@@ -3030,46 +3029,69 @@ $('#view').onclick=e=>{
    ============================================================ */
 
 /* ============================================================
-   الشورتس بنظام السحب العمودي
+   الشورتس: سحب عمودي بالإيد (من غير سكرول أصلي)
    ============================================================ */
-let svL=[],svCur=-1,svT=0,svPlayer=null,autoSV=false;
-function openSV(i){
-  svL=flat.slice();
-  const hh=$('#svs').clientHeight;$('#svl').innerHTML=svL.map(()=>'<div class="sl" style="height:'+hh+'px"></div>').join('');
-  $('#sv').classList.add('on');
-  const s=$('#svs');svCur=-1;
-  s.scrollTop=i*s.clientHeight;
-  svGo(i);
-}
-function svGo(i){
-  if(!svL.length||i<0||i>=svL.length||i===svCur)return;
-  svCur=i;
-  const s=$('#svs'),h=s.clientHeight,l=svL[i],slides=$('#svl').children;
-  $('#svh').style.top=(i*h)+'px';
-  for(let j=Math.max(0,i-1);j<=Math.min(svL.length-1,i+2);j++){
-    const sl=slides[j];
-    if(sl&&!sl.firstChild)sl.innerHTML=thumb(svL[j].id,1);
-  }
-  $('#svt').textContent=vtitle(l);
-  const sh=findSh(l.by);$('#svn').textContent=sh?sh.name:'';
+let svL=[],svCur=-1,svPlayer=null,autoSV=false,svBusy=false,sy=0,sdy=0,sdir=0,sMoved=false,sT=0;
+const svH=()=>$('#svs').clientHeight||window.innerHeight;
+function svAnim(el,y,anim,ms){el.style.transition=anim?'transform '+(ms||280)+'ms ease':'none';el.style.transform='translateY('+y+'px)'}
+function svPeekSet(j){$('#svpeek').innerHTML=(j>=0&&j<svL.length)?thumb(svL[j].id,1):''}
+function svLoad(i){
+  svCur=i;const l=svL[i];
+  $('#svt').textContent=vtitle(l);const sh=findSh(l.by);$('#svn').textContent=sh?sh.name:'';
   hTouch(l);
   ensureYT(()=>{
     if(svPlayer&&svPlayer.loadVideoById){svPlayer.loadVideoById(l.id);return}
     svPlayer=new YT.Player('svp',{videoId:l.id,
       playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0},
-      events:{onStateChange:ev=>{if(ev.data===0){const s=$('#svs');s.scrollTo({top:(svCur+1)*s.clientHeight,behavior:'smooth'})}}}});
+      events:{onStateChange:ev=>{if(ev.data===0)svStep(1,false)}}});
   });
+}
+function svStep(dir,fromDrag){
+  const j=svCur+dir;
+  if(svBusy||j<0||j>=svL.length)return false;
+  svBusy=true;sdir=dir;const h=svH(),peek=$('#svpeek');
+  if(!fromDrag){svPeekSet(j);peek.style.transition='none';peek.style.transform='translateY('+(dir*h)+'px)';void peek.offsetHeight}
+  svAnim($('#svh'),-dir*h,true);
+  svAnim(peek,0,true);
+  setTimeout(()=>{
+    svAnim($('#svh'),0,false);
+    svLoad(j);
+    setTimeout(()=>{svPeekSet(-1);svBusy=false},800);
+  },290);
+  return true;
+}
+function openSV(i){
+  svL=flat.slice();svBusy=false;svCur=-1;
+  svPeekSet(-1);svAnim($('#svh'),0,false);svAnim($('#svpeek'),0,false);
+  $('#sv').classList.add('on');
+  svLoad(i);
 }
 function closeSV(){
   if(!$('#sv').classList.contains('on'))return;
   $('#sv').classList.remove('on');
   try{svPlayer&&svPlayer.stopVideo()}catch(e){}
-  svCur=-1;
+  svCur=-1;svBusy=false;svPeekSet(-1);
 }
-$('#svs').addEventListener('scroll',()=>{
-  clearTimeout(svT);
-  svT=setTimeout(()=>{const s=$('#svs');svGo(Math.round(s.scrollTop/s.clientHeight))},100);
-},{passive:true});
+const svEl=$('#sv');
+svEl.addEventListener('touchstart',e=>{if(svBusy)return;sy=e.touches[0].clientY;sdy=0;sdir=0;sMoved=false;sT=Date.now()},{passive:true});
+svEl.addEventListener('touchmove',e=>{
+  if(svBusy)return;
+  const dy=e.touches[0].clientY-sy;
+  if(!sMoved){if(Math.abs(dy)<10)return;sMoved=true;sdir=dy<0?1:-1;const j=svCur+sdir;if(j>=0&&j<svL.length)svPeekSet(j)}
+  e.preventDefault();
+  const h=svH(),j=svCur+sdir,edge=!(j>=0&&j<svL.length);
+  sdy=edge?dy*0.3:dy;
+  svAnim($('#svh'),sdy,false);
+  const peek=$('#svpeek');peek.style.transition='none';peek.style.transform='translateY('+(sdir*h+sdy)+'px)';
+},{passive:false});
+svEl.addEventListener('touchend',()=>{
+  if(svBusy||!sMoved){sMoved=false;return}
+  sMoved=false;
+  const h=svH(),j=svCur+sdir,ok=j>=0&&j<svL.length,dt=Math.max(Date.now()-sT,1),fast=Math.abs(sdy)/dt>0.4;
+  if(ok&&(Math.abs(sdy)>h*0.2||(fast&&Math.abs(sdy)>30))){svStep(sdir,true)}
+  else{svBusy=true;svAnim($('#svh'),0,true);svAnim($('#svpeek'),sdir*h,true);setTimeout(()=>{svPeekSet(-1);svBusy=false},290)}
+});
+svEl.addEventListener('touchcancel',()=>{if(!svBusy){svAnim($('#svh'),0,true);svPeekSet(-1)}sMoved=false});
 $('#svg').onclick=()=>{
   try{const st=svPlayer.getPlayerState();st===1?svPlayer.pauseVideo():svPlayer.playVideo()}catch(e){}
 };
