@@ -15,7 +15,7 @@
 html,body{background:var(--bg);color:var(--ink);font-family:var(--ff)}
 body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 button,input{font-family:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:14px 16px 100px;zoom:var(--fs)}
+.wrap{max-width:1480px;margin:0 auto;padding:14px 16px 100px;zoom:var(--fs)}
 
 header{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
 header h1{font-size:21px;font-weight:700;flex:1;line-height:1.4}
@@ -67,7 +67,20 @@ a.tag,.tag[data-go]{cursor:pointer}
 #m.on{display:flex;animation:up .28s ease}
 @keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 .bar{display:flex;align-items:center;padding:12px 16px;gap:12px;color:#fff}
-.bar h3{font-size:15px;font-weight:500;flex:1;line-height:1.6}
+.top{position:sticky;top:0;z-index:3;background:#0F1923}
+.bar{padding:6px 12px}
+.bar .x{width:34px;height:34px;font-size:17px;border-radius:10px}
+#m{color:#fff}
+#m h2{font-size:17px;font-weight:700;line-height:1.65;margin-bottom:4px}
+#m .vtt{color:#fff}#m .sub{color:#9fb3c4}
+.chr{display:flex;align-items:center;gap:10px;margin:12px 0;cursor:pointer}
+.chr b{font-size:14.5px;font-weight:700}
+.sbb{margin-inline-start:auto;border:0;background:#fff;color:#0F1923;font-weight:700;font-size:13.5px;padding:9px 18px;border-radius:99px;cursor:pointer}
+.sbb.on{background:#22323f;color:#e8f1f7}
+.ar{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:6px}
+.ab{white-space:nowrap;flex:none}
+.sgl{padding:12px 16px calc(24px + env(safe-area-inset-bottom));max-width:960px;margin:0 auto;width:100%}
+.sgh{font-size:15px;font-weight:700;margin:8px 0 14px}
 .x{border:0;background:#22323f;color:#fff;width:40px;height:40px;border-radius:12px;font-size:20px;cursor:pointer}
 .pl{position:relative;width:100%;max-width:960px;margin:0 auto;aspect-ratio:16/9;background:#000}
 .pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -139,6 +152,40 @@ a.tag,.tag[data-go]{cursor:pointer}
 .cw{flex:none;width:168px;cursor:pointer}
 .cw .th{width:100%}
 .cwt{font-size:13px;line-height:1.55;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ===== شبكة متجاوبة: موبايل 1 · تابلت 2 · شاشة كبيرة 3-4 ===== */
+@media(min-width:1000px){.sr{max-width:720px}}
+.narrow{max-width:760px;margin:0 auto}
+.grid{display:grid;gap:20px 16px;grid-template-columns:1fr}
+.grid .vc,.grid .pc,.grid .shc{margin:0}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}.sg9{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(3,1fr)}.sg9{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:1300px){.grid{grid-template-columns:repeat(4,1fr)}.grid.g3{grid-template-columns:repeat(3,1fr)}.sg9{grid-template-columns:repeat(6,1fr)}}
+/* ===== كارت الدورة / القائمة ===== */
+.pc{cursor:pointer;display:block;transition:transform .12s}.pc:active{transform:scale(.985)}
+.pth{position:relative;aspect-ratio:16/9;margin-top:16px}
+.pth .cov{position:absolute;inset:0;z-index:2;border-radius:var(--r2);overflow:hidden;background:linear-gradient(135deg,var(--pril),var(--track));box-shadow:var(--sh)}
+.pth .cov img{width:100%;height:100%;object-fit:cover;display:block}
+.pth .s1,.pth .s2{position:absolute;left:0;right:0;top:0;bottom:0;border-radius:var(--r2);background:var(--track);border:1px solid var(--line)}
+.pth .s1{transform:translateY(-7px) scaleX(.93);z-index:1}
+.pth .s2{transform:translateY(-13px) scaleX(.86);z-index:0;opacity:.6}
+.pth .cnt{position:absolute;z-index:3;bottom:8px;left:8px;background:rgba(0,0,0,.76);color:#fff;font-size:12px;padding:3px 9px;border-radius:7px}
+.pi{padding:11px 2px 0}.pi b{display:block;font-size:15px;font-weight:700;line-height:1.55;margin-bottom:2px}
+.pi .tag{margin:0 0 6px}
+.hero{max-width:640px;cursor:pointer;margin:14px 0 6px}
+.hero .pb{position:absolute;z-index:3;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.3);color:#fff;font-size:18px;border-radius:var(--r2)}
+.sbp{flex:none;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:13.5px;padding:10px 18px;border-radius:99px;cursor:pointer}
+.sbp.on{background:var(--track);color:var(--ink)}
+.chh .sbp{align-self:center}
+/* ===== صفحة المشاهدة ===== */
+.sgg{display:grid;gap:18px 16px;grid-template-columns:1fr}
+@media(min-width:640px) and (max-width:999px){.sgg{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){
+  #m.on{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-auto-rows:min-content;column-gap:24px;padding-inline:24px;align-content:start}
+  .top{grid-column:1;grid-row:1}.pl{max-width:none}
+  .info{grid-column:1;grid-row:2;max-width:none;margin:0;padding:12px 0}
+  .sgl{grid-column:2;grid-row:1/span 3;max-width:none;padding:12px 0}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -152,6 +199,7 @@ a.tag,.tag[data-go]{cursor:pointer}
 
 <nav class="nav">
   <button data-nav="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>الرئيسية</button>
+  <button data-nav="subs"><svg viewBox="0 0 24 24"><path d="M6 17v-6a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/></svg>اشتراكاتي</button>
   <button data-nav="courses"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>الدورات</button>
   <button data-nav="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
   <button data-nav="shorts"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>شورتس</button>
@@ -161,18 +209,19 @@ a.tag,.tag[data-go]{cursor:pointer}
 <div id="st"><div class="sheet"><div class="sh-h"><b>المظهر</b><button id="stx" aria-label="إغلاق">✕</button></div><div id="stb"></div></div></div>
 
 <div id="m">
-  <div class="bar"><h3 id="mt"></h3><button class="x" id="mx" aria-label="إغلاق">✕</button></div>
-  <div class="pl"><div id="yt"></div>
-    <div class="end" id="end"><div id="endt" style="font-weight:700;font-size:17px"></div>
-      <div class="acts"><button class="btn" id="nx">الدرس التالي</button><button class="btn g" id="rp">إعادة</button></div></div>
+  <div class="top">
+    <div class="bar"><button class="x" id="mx" aria-label="إغلاق">✕</button></div>
+    <div class="pl"><div id="yt"></div>
+      <div class="end" id="end"><div id="endt" style="font-weight:700;font-size:17px"></div>
+        <div class="acts"><button class="btn" id="nx">التالي</button><button class="btn g" id="rp">إعادة</button></div></div>
+    </div>
   </div>
-  <div class="info"><div class="im" id="im"></div>
-    <div class="ar"><button class="ab" id="lk">👍 <span id="lkn"></span></button><button class="ab" id="sb">🔔 اشترك</button><button class="ab" id="cm">💬 تعليقات <span id="cmn"></span></button></div>
-    <div id="cs" style="display:none"><div class="cin"><input id="ci" placeholder="اكتب تعليقك…"><button class="btn" id="cp">نشر</button></div><div id="cl"></div></div>
+  <div class="info">
+    <h2 id="mt"></h2>
+        <div class="chr" id="chan" data-go="chan"><div class="av s" id="cav"></div><b id="cnm"></b><button class="sbb" id="sb">اشترك</button></div>
+    <div class="ar"><button class="ab" id="shr">↗ مشاركة</button><button class="ab" id="dn"></button><button class="ab" id="pv">⏮ السابق</button><button class="ab" id="nx2">التالي ⏭</button></div>
   </div>
-  <div class="acts"><button class="btn g" id="pv">السابق</button><button class="btn g" id="dn"></button><button class="btn g" id="nx2">التالي</button></div>
-  <div class="spd" id="spd"></div>
-  <div class="spl">الجودة من ⚙ داخل المشغّل</div>
+  <div class="sgl" id="sg"></div>
 </div>
 
 <script>
@@ -595,10 +644,11 @@ Character sketching of the prophet's companions	PLgqtKVxUxe2rL25CzXPQV06jk9Fd0GJ
 فكّر تاني	PLIi5nfiD0RbOagJV2TID1Ju60WEjvDW0v
 معلومة × دقيقة	PLIi5nfiD0RbMFjEDmCjsmsZdHXd4oYI66`,
 };
+/* img: صورة قناة الشيخ. لو ماظهرتش: افتح قناته على يوتيوب > كليك يمين على الصورة > نسخ عنوان الصورة، وحطه هنا */
 const SHEIKHS=[
- {id:'ghaleez',name:'الشيخ محمد الغليظ',bio:'',img:'',yt:'https://www.youtube.com/@mohelghaleez'},
- {id:'hazem',name:'د. حازم شومان',bio:'',img:'',yt:'https://www.youtube.com/@DrHazemShouman'},
- {id:'amgad',name:'الشيخ أمجد سمير',bio:'',img:'',yt:'https://www.youtube.com/@amgad_samir'}
+ {id:'ghaleez',name:'الشيخ محمد الغليظ',bio:'',img:'https://unavatar.io/youtube/mohelghaleez',yt:'https://www.youtube.com/@mohelghaleez'},
+ {id:'hazem',name:'د. حازم شومان',bio:'',img:'https://unavatar.io/youtube/DrHazemShouman',yt:'https://www.youtube.com/@DrHazemShouman'},
+ {id:'amgad',name:'الشيخ أمجد سمير',bio:'',img:'https://unavatar.io/youtube/amgad_samir',yt:'https://www.youtube.com/@amgad_samir'}
 ];
 const COURSES=Object.keys(RAW).flatMap(by=>RAW[by].split('\n').map((r,i)=>{const [t,p]=r.split('\t');
   return {id:by+(i+1),by,title:t,desc:'',weeks:[{title:'الفيديوهات',lessons:[{t:t,p:p}]}]}}));
@@ -606,10 +656,8 @@ const COURSES=Object.keys(RAW).flatMap(by=>RAW[by].split('\n').map((r,i)=>{const
 const VIDEOS=[];
 /* الشورتس: {v:'رابط الشورت', by:'id الشيخ'} */
 const SHORTS=[];
-/* YT_KEY: مفتاح YouTube Data API — مطلوب للمشاهدات واللايكات والتعليقات (قراءة)
-   GCID : OAuth Client ID من Google Cloud — مطلوب للايك والتعليق والاشتراك الحقيقي على حسابك */
+/* YT_KEY (اختياري): مفتاح YouTube Data API — بيسرّع تحميل القوائم وبيكشف الشورتس تلقائياً. التطبيق شغال من غيره */
 const YT_KEY='';
-const GCID='';
 
 /* ============================================================
    أدوات
@@ -676,9 +724,10 @@ async function apiPl(pl){
 const plBy={};COURSES.forEach(c=>c.weeks.forEach(w=>w.lessons.forEach(l=>{const p=plId(l.p||l.v);if(p)plBy[p]=c.by})));
 const isoSec=d=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(d||'');return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):9999};
 async function markShorts(ids,pl){
+  if(!YT_KEY)return;
   try{const need=ids.filter(i=>!(i in sho)&&!(('x'+i) in sho));let ch=false;
     for(let i=0;i<need.length;i+=50){
-      const j=await yapi('videos',{q:{part:'contentDetails',id:need.slice(i,i+50).join(',')}});
+      const j=await ytapi('videos',{part:'contentDetails',id:need.slice(i,i+50).join(',')});
       (j.items||[]).forEach(v=>{if(isoSec(v.contentDetails.duration)<=60){sho[v.id]=plBy[pl]||'';ch=true}else sho['x'+v.id]=0});
     }
     if(ch||need.length)wr('sho6',sho)}catch(e){console.warn('shorts',e)}
@@ -770,23 +819,45 @@ const PLAY='<b><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></b>';
 const TQ=['maxresdefault','hq720','sddefault','hqdefault'];
 function tfix(im){const i=+im.dataset.q;if(i>=TQ.length-1){im.remove();return}im.dataset.q=i+1;im.src='https://i.ytimg.com/vi/'+im.dataset.id+'/'+TQ[i+1]+'.jpg'}
 const thumb=(id,big)=>id?`<img loading="lazy" alt="" data-id="${id}" data-q="${big?0:3}" src="https://i.ytimg.com/vi/${id}/${big?TQ[0]:TQ[3]}.jpg" onload="if(this.naturalWidth<=120)tfix(this)" onerror="tfix(this)">`:'';
-const avatar=sh=>sh.img?`<img src="${esc(sh.img)}" alt="" onerror="this.remove()">`:esc(sh.name.replace(/^(الشيخ|الدكتور|د\.|الأستاذ|شيخ)\s*/,'').trim().charAt(0));
+const ini=sh=>esc(sh.name.replace(/^(الشيخ|الدكتور|د\.|الأستاذ|شيخ)\s*/,'').trim().charAt(0));
+const avatar=sh=>sh.img?`<img src="${esc(sh.img)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini(sh)}'))">`:ini(sh);
 const cnt=t=>`${t.c} دورات${t.n?' · '+t.n+' فيديو':''}`;
 const shCard=sh=>`<div class="shc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div><div><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div></div>`;
-const crsCard=(c,tag)=>{const s=stats(c);return `<div class="crs" data-go="course" data-id="${c.id}">${tag?`<span class="tag">${esc(tag)}</span>`:''}<b style="${tag?'display:inline':''}">${esc(c.title)}</b><div class="sub">${shOf(c)?esc(shOf(c).name)+' · ':''}${esc(c.desc||'')}</div>${bar(pct(s))}<div class="sub" style="margin-top:6px">${s.d} من ${s.n} دروس${s.n&&pct(s)>=50&&pct(s)<100?` · <b style="color:var(--ok)">فاضل ${s.n-s.d} على الختام</b>`:''}</div></div>`};
+/* ---------- أغلفة الدورات (زي يوتيوب: غلاف القائمة = أول فيديو) ---------- */
+const cov=rd('cov6','{}'),covState={};
+const plOf=c=>{const l=c.weeks[0]&&c.weeks[0].lessons[0];return l?plId(l.p||l.v):null};
+const coverId=c=>{const f=flatten(c)[0];if(f&&f.id)return f.id;const pl=plOf(c);return pl&&cov[pl]||null};
+const coverHtml=c=>{const id=coverId(c),pl=plOf(c);return `<div class="cov" data-pl="${pl||''}">${id?thumb(id,1):''}</div>`};
+const crsCard=(c,tag)=>{const s=stats(c),sh=shOf(c);return `<div class="pc" data-go="course" data-id="${c.id}"><div class="pth"><i class="s1"></i><i class="s2"></i>${coverHtml(c)}${s.n?`<span class="cnt">▤ ${s.n} فيديو</span>`:''}</div><div class="pi">${tag?`<span class="tag">${esc(tag)}</span>`:''}<b>${esc(c.title)}</b><div class="sub">${sh?esc(sh.name):''}${s.d?' · شفت '+s.d+' من '+s.n:''}</div>${s.d?bar(pct(s)):''}</div></div>`};
+const gridOf=a=>'<div class="grid">'+a.join('')+'</div>';
+let covQ=[],covBusy=0,io;
+function paintCov(pl){document.querySelectorAll('.cov[data-pl="'+pl+'"]').forEach(el=>{if(!el.querySelector('img'))el.insertAdjacentHTML('afterbegin',thumb(cov[pl],1))})}
+async function fetchCov(pl){
+  const u='https://www.youtube.com/playlist?list='+pl;
+  if(YT_KEY)try{const r=await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet&id=${pl}&key=${YT_KEY}`),j=await r.json(),t=j.items&&j.items[0]&&j.items[0].snippet.thumbnails,
+    m=t&&String(Object.values(t).map(x=>x.url).join(' ')).match(/\/vi\/([\w-]{11})\//);if(m){cov[pl]=m[1];wr('cov6',cov);paintCov(pl);return}}catch(e){}
+  for(const ep of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){
+    try{const j=await (await fetch(ep+encodeURIComponent(u))).json(),m=String(j.thumbnail_url||'').match(/\/vi\/([\w-]{11})\//);
+      if(m){cov[pl]=m[1];wr('cov6',cov);paintCov(pl);return}}catch(e){}
+  }
+}
+function pumpCov(){while(covBusy<4&&covQ.length){covBusy++;fetchCov(covQ.shift()).finally(()=>{covBusy--;pumpCov()})}}
+function needCovers(){
+  if(!window.IntersectionObserver)return;
+  if(!io)io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){io.unobserve(en.target);const pl=en.target.dataset.pl;if(pl&&!covState[pl]&&!cov[pl]){covState[pl]=1;covQ.push(pl);pumpCov()}}}),{rootMargin:'400px'});
+  document.querySelectorAll('#view .cov[data-pl]').forEach(e=>{if(e.dataset.pl&&!e.querySelector('img'))io.observe(e)});
+}
 function lessonRow(l,c,sub){
   const dn=doneSet.has(l.k);
   return `<div class="ls ${dn?'done':''}" data-go="lesson" data-c="${c.id}" data-k="${esc(l.k)}"><div class="th">${thumb(l.id)}${PLAY}</div>
-    <div><div class="lt">${esc(vtitle(l))}</div><div class="lm">${dn?'✓ تم':esc(sub||l.d||'')}<span class="stl" data-vid="${l.id}" data-st="${l.id}">${statLine(l.id)}</span></div></div></div>`;
+    <div><div class="lt">${esc(vtitle(l))}</div><div class="lm">${dn?'✓ تم':esc(sub||l.d||'')}</div></div></div>`;
 }
 const empty=t=>`<div class="empty">${t}</div>`;
 function setHead(t,back){$('#ht').textContent=t;$('#bk').classList.toggle('on',!!back);$('#bk').dataset.to=back||''}
 
 /* ---------- إحصائيات + الفيد ---------- */
-const st=rd('st6','{}');
 const nf=n=>n==null||isNaN(n)?'':new Intl.NumberFormat('ar-EG',{notation:'compact',maximumFractionDigits:1}).format(n);
-const statLine=id=>{const s=st[id];return s?nf(s.v)+' مشاهدة'+(s.l!=null?' · '+nf(s.l)+' إعجاب':''):''};
-const vtitle=l=>(st[l.id]&&st[l.id].t)||l.t||'فيديو';
+const vtitle=l=>tic[l.id]||l.t||'فيديو';
 let seed=Math.random()*1e5|0,feedL=[],shortsL=[];
 const rank=id=>{let a=seed;for(const ch of id)a=(a*31+ch.charCodeAt(0))%100003;return a};
 function buildFeed(){
@@ -804,34 +875,35 @@ function chanVideos(id){
   VIDEOS.filter(x=>x.by===id).forEach(x=>{const i=ytId(x.v);add({id:i,t:x.t||'',k:'f:'+i,by:id})});
   return out;
 }
-const shortsGrid=list=>list.length?`<div class="sg9">`+list.map((l,i)=>`<div class="sc9" data-go="short" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" onerror="this.remove()"><div class="scap">${esc(vtitle(l))}<br><span class="stl" data-vid="${l.id}" data-st="${l.id}">${statLine(l.id)}</span></div></div>`).join('')+`</div>`:empty('لسه مفيش شورتس.');
+const shortsGrid=list=>list.length?`<div class="sg9">`+list.map((l,i)=>`<div class="sc9" data-go="short" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" onerror="this.remove()"><div class="scap">${esc(vtitle(l))}<br></div></div>`).join('')+`</div>`:empty('لسه مفيش شورتس.');
 let contL=[];
 function streak(){const d0=new Set(wd);let n=0,d=new Date();if(!d0.has(d.toDateString()))d=new Date(Date.now()-864e5);while(d0.has(d.toDateString())){n++;d=new Date(d-864e5)}return n}
 const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="feed" data-i="${i}"><div class="th big">${thumb(l.id,1)}${PLAY}</div>
   <div class="vi">${sh?`<div class="av s">${avatar(sh)}</div>`:''}<div><div class="vtt">${esc(vtitle(l))}</div>
-  <div class="sub">${sh?esc(sh.name)+(st[l.id]?' · ':''):''}<span data-vid="${l.id}" data-st="${l.id}">${statLine(l.id)}</span></div></div></div></div>`};
-function render(){drawView();needStats()}
+  <div class="sub">${sh?esc(sh.name):''}</div></div></div></div>`};
+const shRow=sh=>`<div class="shc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div><div style="flex:1"><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div><button class="sbp ${isSub(sh.id)?'on':''}" data-go="sub" data-id="${sh.id}">${isSub(sh.id)?'✓ مشترك':'اشترك'}</button></div>`;
+function render(){drawView();needCovers()}
 function drawView(){
   const q=$('#q').value.trim(),{t,id,sub}=route(),V=$('#view');
-  const tab=t==='history'?'history':t==='shorts'?'shorts':(t==='courses'||t==='course'||t==='sheikh')?'courses':'home';
+  const tab=t==='subs'?'subs':t==='history'?'history':t==='shorts'?'shorts':(t==='courses'||t==='course'||t==='sheikh')?'courses':'home';
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===tab));
   if(q){
     setHead('نتائج البحث','x');const r=search(q);
-    V.innerHTML=r.length?r.map(x=>{
+    V.innerHTML=r.length?'<div class="narrow">'+r.map(x=>{
       if(x.kind==='sheikh')return shCard(x.sh);
       if(x.kind==='lesson')return lessonRow(x.l,x.c,(shOf(x.c)?shOf(x.c).name+' › ':'')+x.c.title);
       if(x.kind==='course')return crsCard(x.c,'دورة');
-    }).join(''):empty(`مفيش نتايج لـ «${esc(q)}»<br>جرّب كلمة تانية أو أقصر.`);
+    }).join('')+'</div>':empty(`مفيش نتايج لـ «${esc(q)}»<br>جرّب كلمة تانية أو أقصر.`);
     return;
   }
   if(t==='course'&&findCourse(id)){
     const c=findCourse(id),W=expandWeeks(c),f=W.flatMap(w=>w.ls).filter(l=>!l.wait),
       s={n:f.length,d:f.filter(l=>doneSet.has(l.k)).length},sh=shOf(c);
     setHead(c.title,sh?'sheikh/'+sh.id:'courses');
-    V.innerHTML=`<div style="margin-bottom:8px">${sh?`<span class="tag" data-go="sheikh" data-id="${sh.id}">${esc(sh.name)}</span>`:''}</div>
+    V.innerHTML=`<div class="narrow"><div class="hero pth" data-go="playall" data-id="${c.id}"><i class="s1"></i><i class="s2"></i>${coverHtml(c)}<b class="pb">▶ تشغيل الكل</b></div><div style="margin:14px 0 8px">${sh?`<span class="tag" data-go="sheikh" data-id="${sh.id}">${esc(sh.name)}</span>`:''}</div>
       <p class="cdesc">${esc(c.desc||'')}</p>${bar(pct(s))}<p class="sub" style="margin-top:6px">${s.d} من ${s.n} دروس</p>`+
       W.map(w=>`<section class="wk"><h2>${esc(w.title)}<small>${w.ls.filter(l=>!l.wait).length} دروس</small></h2>`+
-        w.ls.map(l=>l.wait?`<div class="wait" data-go="retry" data-id="${l.pl}">${l.wait}</div>`:lessonRow(l,c)).join('')+`</section>`).join('');
+        w.ls.map(l=>l.wait?`<div class="wait" data-go="retry" data-id="${l.pl}">${l.wait}</div>`:lessonRow(l,c)).join('')+`</section>`).join('')+'</div>';
     return;
   }
   if(t==='sheikh'&&findSh(id)){
@@ -842,16 +914,29 @@ function drawView(){
       cs.forEach(c=>expandWeeks(c));
       const pend=cs.filter(c=>c.weeks.some(w=>w.lessons.some(l=>{const pl=plId(l.p||l.v);return pl&&!l.vids&&!plc[pl]}))).length;
       feedL=chanVideos(id);
-      body=(pend?`<div class="wait">جاري تحميل ${pend} قائمة…</div>`:'')+(feedL.length?feedL.map(feedCard).join(''):(pend?'':empty('لسه مفيش فيديوهات للشيخ ده.')));
+      body=(pend?`<div class="wait">جاري تحميل ${pend} قائمة…</div>`:'')+(feedL.length?gridOf(feedL.map(feedCard)):(pend?'':empty('لسه مفيش فيديوهات للشيخ ده.')));
     }else if(tb==='c'){
-      body=cs.length?cs.map(c=>crsCard(c)).join(''):empty('لسه مفيش دورات للشيخ ده.');
+      body=cs.length?gridOf(cs.map(c=>crsCard(c))):empty('لسه مفيش دورات للشيخ ده.');
     }else{shortsL=buildShorts().filter(l=>l.by===id);body=shortsGrid(shortsL)}
     const T=(k,n)=>`<button class="${tb===k?'on':''}" data-go="hash" data-h="sheikh/${id}/${k}">${n}</button>`;
-    V.innerHTML=`<div class="chh"><div class="av">${avatar(sh)}</div><div><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div></div>`+
+    V.innerHTML=`<div class="chh"><div class="av">${avatar(sh)}</div><div style="flex:1"><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div><button class="sbp ${isSub(sh.id)?'on':''}" data-go="sub" data-id="${sh.id}">${isSub(sh.id)?'✓ مشترك':'اشترك'}</button></div>`+
       (sh.bio?`<p class="cdesc" style="margin-bottom:8px">${esc(sh.bio)}</p>`:'')+
       (sh.yt?`<a class="tag" href="${esc(sh.yt)}" target="_blank" rel="noopener">قناته على يوتيوب ↗</a>`:'')+
       `<div class="tabs2">${T('v','الفيديوهات')}${T('c','دورات تعليمية')}${T('s','شورتس')}</div>`+body;
     return;
+  }
+  if(t==='subs'){
+    setHead('اشتراكاتي','');
+    const mine=SHEIKHS.filter(x=>isSub(x.id)),rest=SHEIKHS.filter(x=>!isSub(x.id));let h='';
+    if(mine.length){
+      mine.forEach(x=>ALL.filter(c=>c.by===x.id).slice(0,6).forEach(c=>expandWeeks(c)));
+      const lists=mine.map(x=>chanVideos(x.id)),mix=[];
+      for(let i=0;lists.some(l=>i<l.length)&&mix.length<60;i++)lists.forEach(l=>{if(i<l.length)mix.push(l[i])});
+      feedL=mix;
+      h+=`<div class="strip">${mine.map(sh=>`<div class="sc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div>${esc(sh.name)}</div>`).join('')}</div><div class="rowh"><b>أحدث الفيديوهات</b></div>`+(mix.length?gridOf(mix.map(feedCard)):'<div class="wait">جاري تحميل الفيديوهات…</div>');
+    }else h+=empty('لسه مش مشترك في أي قناة.<br>اشترك في القنوات اللي بتحبها وفيديوهاتها هتظهر هنا.');
+    if(rest.length)h+=`<div class="rowh" style="margin-top:22px"><b>${mine.length?'قنوات تانية':'قنوات ممكن تعجبك'}</b></div><div class="grid g3">${rest.map(shRow).join('')}</div>`;
+    V.innerHTML=h;return;
   }
   if(t==='history'){
     setHead('سجل المشاهدة','');histL=hist.slice();
@@ -860,13 +945,13 @@ function drawView(){
     histL.forEach((x,i)=>{const d=dayLabel(x.at);if(d!==ld){h+=`<div class="sg">${d}</div>`;ld=d}
       const sh=findSh(x.by),p=x.dur?Math.min(100,Math.round(x.pos/x.dur*100)):0;
       h+=`<div class="ls" data-go="hist" data-i="${i}"><div class="th">${thumb(x.id)}${PLAY}${p?`<i class="hp" style="width:${p}%"></i>`:''}</div><div style="flex:1"><div class="lt">${esc(x.t||'فيديو')}</div><div class="lm">${sh?esc(sh.name):''}${x.short?(sh?' · ':'')+'شورت':''}</div></div><button class="hx" data-go="hdel" data-id="${x.id}" aria-label="حذف">✕</button></div>`});
-    V.innerHTML=`<div class="rowh"><b>${histL.length} فيديو</b><button class="chp" data-go="hclear">مسح السجل</button></div><section class="wk">${h}</section>`;
+    V.innerHTML=`<div class="narrow"><div class="rowh"><b>${histL.length} فيديو</b><button class="chp" data-go="hclear">مسح السجل</button></div><section class="wk">${h}</section></div>`;
     return;
   }
   if(t==='courses'){
     setHead('دورات تعليمية','');
     V.innerHTML=(SHEIKHS.length?`<div class="strip">${SHEIKHS.map(sh=>`<div class="sc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div>${esc(sh.name)}</div>`).join('')}</div>`:'')+
-      (ALL.length?ALL.map(c=>crsCard(c)).join(''):empty('لسه مفيش دورات.'));
+      (ALL.length?gridOf(ALL.map(c=>crsCard(c))):empty('لسه مفيش دورات.'));
     return;
   }
   if(t==='shorts'){
@@ -879,7 +964,7 @@ function drawView(){
   V.innerHTML=(sk>=2?`<div class="streak">🔥 ${nf(sk)} أيام متتالية — بارك الله في استمرارك</div>`:'')+
     (contL.length?`<div class="rowh"><b>كمّل المشاهدة</b></div><div class="strip2">${contL.map((h,i)=>`<div class="cw" data-go="cont" data-i="${i}"><div class="th">${thumb(h.id)}${PLAY}<i class="hp" style="width:${Math.round(h.pos/h.dur*100)}%"></i></div><div class="cwt">${esc(h.t||'فيديو')}</div></div>`).join('')}</div>`:'')+
     `<div class="rowh"><b>مقترح لك</b><button class="ib on" style="width:44px;height:44px" data-go="shuffle" aria-label="تحديث">↻</button></div>`+
-    (feedL.length?feedL.map(feedCard).join(''):empty('لسه مفيش فيديوهات.<br>ضيف دورات أو VIDEOS في أول الكود.'));
+    (feedL.length?gridOf(feedL.map(feedCard)):empty('لسه مفيش فيديوهات.<br>ضيف دورات أو VIDEOS في أول الكود.'));
 }
 
 /* ---------- تنقّل ---------- */
@@ -888,6 +973,8 @@ $('#bk').onclick=()=>{const q=$('#q');if(q.value){q.value='';render();return}if(
 window.addEventListener('hashchange',()=>{$('#q').value='';render();scrollTo(0,0)});
 $('#view').onclick=e=>{
   const r=e.target.closest('[data-go]');if(!r)return;const g=r.dataset.go;
+  if(g==='sub'){toggleSub(r.dataset.id);render();return}
+  if(g==='playall'){const c=findCourse(r.dataset.id);flat=flatten(c).map(l=>({...l,by:c.by}));if(!flat.length){toast('الفيديوهات لسه بتتحمّل…');return}curC=c.id;const i=flat.findIndex(l=>!doneSet.has(l.k));open(i<0?0:i);return}
   if(g==='course'||g==='sheikh'){navd=true;$('#q').value='';const h=g+'/'+r.dataset.id;if(location.hash==='#'+h)render();else location.hash=h;return}
   if(g==='feed'){flat=feedL;curC=null;open(+r.dataset.i);return}
   if(g==='short'){flat=shortsL;curC=null;open(+r.dataset.i);return}
@@ -904,14 +991,28 @@ $('#view').onclick=e=>{
 /* ============================================================
    المشغّل
    ============================================================ */
-const RATES=[0.75,1,1.25,1.5,1.75,2];
-const paintSpd=()=>{$('#spd').innerHTML=RATES.map(r=>`<button data-r="${r}" class="${r===rate?'on':''}">${r}×</button>`).join('')};
-$('#spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;rate=+b.dataset.r;wr('rate6',rate);paintSpd();try{player.setPlaybackRate(rate)}catch(x){}};
+let sugL=[],apt;
+function buildSug(l,course){
+  const seen=new Set([l.id]),out=[],add=(x,e)=>{if(x.id&&!seen.has(x.id)&&!sho[x.id]){seen.add(x.id);out.push(Object.assign({},x,e||{}))}};
+  if(course)flat.slice(idx+1,idx+9).forEach((x,j)=>add(x,{cfi:idx+1+j}));
+  chanVideos(l.by||'').sort((a,b)=>rank(a.id)-rank(b.id)).slice(0,8).forEach(x=>add(x));
+  buildFeed().forEach(x=>{if(out.length<30)add(x)});
+  return out;
+}
+function paintSug(l){
+  const el=$('#sg');if(l.short){el.innerHTML='';return}
+  if(curC)sugL=buildSug(l,1);
+  el.innerHTML='<div class="sgh">'+(curC?'التالي والاقتراحات':'اقتراحات')+'</div><div class="sgg">'+sugL.map((x,j)=>feedCard(x,j).replace('data-go="feed"','data-go="sug"')).join('')+'</div>';
+}
 function open(i){
   if(i<0||i>=flat.length)return;
+  clearTimeout(apt);
+  if(!curC&&!flat[i].short){const l0=flat[i];sugL=buildSug(l0);flat=[l0].concat(sugL);i=0}
   saveProg();idx=i;const l=flat[i];cur=l;
   const hh=hist.find(x=>x.id===l.id),s0=(hh&&hh.pos>15&&hh.dur&&hh.pos<hh.dur-20)?Math.floor(hh.pos):0;if(s0)toast('كمّلنا من حيث وقفت');
-  $('#m').classList.add('on');$('#end').classList.remove('on');$('#mt').textContent=vtitle(l);syncDn();paintSpd();document.querySelector('.pl').classList.toggle('v',!!l.short);info(l);
+  $('#m').classList.add('on');$('#end').classList.remove('on');$('#mt').textContent=vtitle(l);syncDn();document.querySelector('.pl').classList.toggle('v',!!l.short);paintSub();
+  const shk=findSh(l.by);$('#chan').style.display=shk?'':'none';if(shk){$('#cav').innerHTML=avatar(shk);$('#cnm').textContent=shk.name}
+  $('#m').scrollTop=0;paintSug(l);
   ensureYT(()=>{
     if(player&&player.loadVideoById){player.loadVideoById({videoId:l.id,startSeconds:s0});return}
     player=new YT.Player('yt',{videoId:l.id,
@@ -922,17 +1023,24 @@ function open(i){
         if(ev.data===0)finish()}}});
   });
 }
-function syncDn(){const l=flat[idx];$('#dn').textContent=doneSet.has(l.k)?'✓ تم — إلغاء':'تم الدرس';$('#pv').style.display=idx>0?'':'none';$('#nx2').style.display=idx<flat.length-1?'':'none'}
+function syncDn(){const l=flat[idx],c=!!curC;$('#dn').style.display=c?'':'none';$('#pv').style.display=c&&idx>0?'':'none';$('#nx2').style.display=c&&idx<flat.length-1?'':'none';$('#dn').textContent=doneSet.has(l.k)?'✓ تم':'☐ تم الدرس'}
 function finish(){
   clearInterval(hTimer);if(cur)hTouch(cur,{pos:0,dur:0});
   doneSet.add(flat[idx].k);saveDone();syncDn();
   const lastOne=idx>=flat.length-1;
-  $('#endt').textContent=lastOne?'خلصت الدورة 🎉 بارك الله فيك':'أحسنت، الدرس خلص';
-  $('#nx').style.display=lastOne?'none':'';
+  $('#endt').textContent=lastOne?(curC?'خلصت الدورة 🎉 بارك الله فيك':'خلص الفيديو'):(curC?'أحسنت، الدرس خلص':'الفيديو خلص');
+  $('#nx').style.display=lastOne?'none':'';$('#nx').textContent=curC?'الدرس التالي':'الفيديو التالي';
+  clearTimeout(apt);if(!lastOne&&!flat[idx].short)apt=setTimeout(()=>{if($('#end').classList.contains('on')&&$('#m').classList.contains('on'))open(idx+1)},6000);
   $('#end').classList.add('on');
 }
-function closeM(){saveProg();if(player&&player.stopVideo)player.stopVideo();$('#m').classList.remove('on');render()}
+function closeM(){clearTimeout(apt);saveProg();if(player&&player.stopVideo)player.stopVideo();$('#m').classList.remove('on');render()}
 $('#mx').onclick=closeM;
+$('#m').addEventListener('click',e=>{
+  const r=e.target.closest('[data-go]');if(!r||e.target.closest('#sb'))return;
+  if(r.dataset.go==='sug'){const x=sugL[+r.dataset.i];if(!x)return;if(x.cfi!=null)open(x.cfi);else{curC=null;flat=[x];open(0)}}
+  else if(r.dataset.go==='chan'){const by=cur&&cur.by;if(by){closeM();navd=true;location.hash='sheikh/'+by}}
+});
+$('#shr').onclick=async()=>{const l=flat[idx],u='https://youtu.be/'+l.id;try{if(navigator.share){await navigator.share({title:vtitle(l),url:u});return}await navigator.clipboard.writeText(u);toast('اتنسخ الرابط ✓')}catch(e){}};
 $('#nx').onclick=$('#nx2').onclick=()=>open(idx+1);$('#pv').onclick=()=>open(idx-1);
 $('#rp').onclick=()=>{$('#end').classList.remove('on');player.seekTo(0);player.playVideo()};
 $('#dn').onclick=()=>{const k=flat[idx].k;doneSet.has(k)?doneSet.delete(k):doneSet.add(k);saveDone();syncDn()};
@@ -969,9 +1077,7 @@ function paintSt(){
   $('#stb').innerHTML=`<div class="sg">الثيم</div><div class="sws">`+THEMES.map(t=>`<button class="sw ${ui.theme===t.id?'on':''}" data-k="theme" data-v="${t.id}"><i style="background:linear-gradient(135deg,${t.bg} 50%,${t.pri} 50%)"></i>${t.n}</button>`).join('')+`</div>
   <div class="sg">الخط</div><div class="chs">${chips('font',FONTS.map(f=>f[1]))}</div>
   <div class="sg">حجم الكتابة</div><div class="chs">${chips('fs',FS.map(f=>f[1]))}</div>
-  <div class="sg">شكل الكروت</div><div class="chs">${chips('round',RND.map(r=>r[2]))}</div>
-  <div class="sg">حساب يوتيوب (للايك والتعليق والاشتراك)</div><div class="chs"><button class="chp" id="acct">${authed()?'✓ متصل — تسجيل الخروج':'تسجيل الدخول بحساب جوجل'}</button></div>`;
-  $('#acct').onclick=()=>{if(authed()){tk=null;wr('tk6',null);paintSt();toast('اتسجّل خروج');return}signIn().then(paintSt,()=>{})};
+  <div class="sg">شكل الكروت</div><div class="chs">${chips('round',RND.map(r=>r[2]))}</div>`;
 }
 $('#stb').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;ui[k]=k==='theme'?b.dataset.v:+b.dataset.v;wr('ui6',ui);applyUI();paintSt()};
 $('#gear').onclick=()=>{paintSt();$('#st').classList.add('on')};
@@ -979,48 +1085,12 @@ $('#stx').onclick=()=>$('#st').classList.remove('on');
 $('#st').onclick=e=>{if(e.target.id==='st')$('#st').classList.remove('on')};
 
 /* ============================================================
-   يوتيوب الحقيقي: الإحصائيات + تسجيل الدخول + لايك/تعليق/اشتراك
+   أدوات مساعدة + السجل + الاشتراكات
    ============================================================ */
-let tk=rd('tk6','null');
-const authed=()=>tk&&Date.now()<tk.e;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3400)}
-async function yapi(path,o={}){
-  const u=new URL('https://www.googleapis.com/youtube/v3/'+path),h={};
-  Object.entries(o.q||{}).forEach(([k,v])=>u.searchParams.set(k,v));
-  if(authed())h.Authorization='Bearer '+tk.t;else u.searchParams.set('key',YT_KEY);
-  if(o.body)h['Content-Type']='application/json';
-  const r=await fetch(u,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined});
-  if(r.status===204)return {};
-  const j=await r.json();if(j.error)throw j.error;return j;
-}
-function signIn(){
-  return new Promise((res,rej)=>{
-    if(!GCID){toast('ضيف GOOGLE Client ID في GCID الأول');return rej()}
-    const go=()=>google.accounts.oauth2.initTokenClient({client_id:GCID,scope:'https://www.googleapis.com/auth/youtube.force-ssl',
-      callback:r=>{if(r.error){toast('فشل تسجيل الدخول');return rej()}tk={t:r.access_token,e:Date.now()+(r.expires_in-60)*1000};wr('tk6',tk);res();if(flat[idx]&&$('#m').classList.contains('on'))loadMine(flat[idx].id)}}).requestAccessToken();
-    if(window.google&&google.accounts)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=go;document.head.appendChild(s)}
-  });
-}
-if(GCID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';document.head.appendChild(s)}
-const withAuth=async fn=>{try{if(!authed())await signIn();await fn()}catch(e){if(e&&e.message)toast(e.message)}};
-
-async function fetchStats(ids,force){
-  if(!YT_KEY&&!authed())return false;
-  const now=Date.now(),todo=ids.filter(id=>force||!st[id]||now-st[id].u>40000);let changed=false;
-  for(let i=0;i<todo.length;i+=50){
-    try{
-      const j=await yapi('videos',{q:{part:'statistics,snippet',id:todo.slice(i,i+50).join(',')}});
-      (j.items||[]).forEach(v=>{const s=v.statistics||{};if(!st[v.id])changed=true;
-        st[v.id]={v:+s.viewCount,l:s.likeCount!=null?+s.likeCount:null,c:s.commentCount!=null?+s.commentCount:null,t:v.snippet.title,ch:v.snippet.channelId,cn:v.snippet.channelTitle,u:now};
-        document.querySelectorAll('[data-st="'+v.id+'"]').forEach(el=>el.textContent=statLine(v.id))});
-      wr('st6',st);paintInfo();
-    }catch(e){console.warn('stats',e)}
-  }
-  return changed;
-}
-const visIds=()=>[...new Set([...document.querySelectorAll('#view [data-vid]')].map(e=>e.dataset.vid))].slice(0,100);
-function needStats(){const ids=visIds();if(ids.length)fetchStats(ids).then(ch=>{if(ch&&!$('#m').classList.contains('on'))drawView()})}
-setInterval(()=>{if(document.hidden)return;const ids=visIds();if($('#m').classList.contains('on')&&flat[idx])ids.unshift(flat[idx].id);if(ids.length)fetchStats([...new Set(ids)],true)},45000);
+async function ytapi(path,q){
+  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.entries(q).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('key',YT_KEY);
+  const j=await (await fetch(u)).json();if(j.error)throw j.error;return j}
 
 /* ---------- سجل المشاهدة (محفوظ على الجهاز) ---------- */
 let hist=rd('h6','[]'),wd=rd('wd6','[]'),hTimer=null,histL=[],cur=null;
@@ -1041,42 +1111,12 @@ function startProg(){
   hTimer=setInterval(()=>{try{hTouch(cur,{pos:player.getCurrentTime(),dur:player.getDuration()})}catch(e){}},10000);
 }
 
-let me={r:'none',subId:null};
-function info(l){
-  me={r:'none',subId:null};$('#cs').style.display='none';$('#cl').innerHTML='';paintInfo();
-  fetchStats([l.id],true).then(()=>{if(authed())loadMine(l.id)});
-}
-function paintInfo(){
-  if(!$('#m').classList.contains('on')||!flat[idx])return;
-  const l=flat[idx],s=st[l.id]||{};
-  $('#mt').textContent=vtitle(l);
-  $('#im').textContent=statLine(l.id)||(YT_KEY?'':'ضيف YT_KEY عشان تظهر المشاهدات واللايكات');
-  $('#lk').classList.toggle('on',me.r==='like');$('#lkn').textContent=s.l!=null?nf(s.l):'';
-  $('#cmn').textContent=s.c!=null?nf(s.c):'';
-  const b=$('#sb');b.classList.toggle('on',!!me.subId);b.textContent=(me.subId?'✓ مشترك':'🔔 اشترك')+(s.cn?' — '+s.cn:'');
-}
-async function loadMine(id){
-  try{const r=await yapi('videos/getRating',{q:{id}});me.r=(r.items&&r.items[0]&&r.items[0].rating)||'none'}catch(e){}
-  const ch=(st[id]||{}).ch;
-  if(ch)try{const r=await yapi('subscriptions',{q:{part:'id',mine:'true',forChannelId:ch}});me.subId=(r.items&&r.items[0]&&r.items[0].id)||null}catch(e){}
-  paintInfo();
-}
-$('#lk').onclick=()=>withAuth(async()=>{const id=flat[idx].id,nr=me.r==='like'?'none':'like';
-  await yapi('videos/rate',{method:'POST',q:{id,rating:nr}});me.r=nr;if(st[id]&&st[id].l!=null)st[id].l+=nr==='like'?1:-1;paintInfo()});
-$('#sb').onclick=()=>withAuth(async()=>{const ch=(st[flat[idx].id]||{}).ch;if(!ch){toast('محتاج YT_KEY عشان نعرف القناة');return}
-  if(me.subId){await yapi('subscriptions',{method:'DELETE',q:{id:me.subId}});me.subId=null;toast('اتلغى الاشتراك')}
-  else{const r=await yapi('subscriptions',{method:'POST',q:{part:'snippet'},body:{snippet:{resourceId:{kind:'youtube#channel',channelId:ch}}}});me.subId=r.id;toast('اشتركت في القناة ✓')}
-  paintInfo()});
-$('#cm').onclick=()=>{const b=$('#cs'),o=b.style.display!=='none';b.style.display=o?'none':'block';if(!o)loadComments()};
-async function loadComments(){
-  const id=flat[idx].id;$('#cl').innerHTML='<div class="sub">جاري التحميل…</div>';
-  try{
-    const j=await yapi('commentThreads',{q:{part:'snippet',videoId:id,order:'relevance',maxResults:20,textFormat:'plainText'}});
-    $('#cl').innerHTML=(j.items||[]).map(it=>{const c=it.snippet.topLevelComment.snippet;return `<div class="cmt"><b>${esc(c.authorDisplayName)}</b><p>${esc(c.textDisplay)}</p><span>👍 ${nf(c.likeCount)}</span></div>`}).join('')||'<div class="sub">مفيش تعليقات لسه.</div>';
-  }catch(e){$('#cl').innerHTML='<div class="sub">'+(e.errors&&e.errors[0]&&e.errors[0].reason==='commentsDisabled'?'التعليقات مقفولة على الفيديو ده.':'تعذر تحميل التعليقات (تأكد من YT_KEY).')+'</div>'}
-}
-$('#cp').onclick=()=>{const v=$('#ci').value.trim();if(!v)return;
-  withAuth(async()=>{await yapi('commentThreads',{method:'POST',q:{part:'snippet'},body:{snippet:{videoId:flat[idx].id,topLevelComment:{snippet:{textOriginal:v}}}}});$('#ci').value='';toast('اتنشر التعليق على يوتيوب ✓');loadComments()})};
+/* ---------- الاشتراكات (محفوظة على الجهاز) ---------- */
+let subs=rd('subs6','[]');
+const isSub=id=>subs.includes(id);
+function toggleSub(id){subs=isSub(id)?subs.filter(x=>x!==id):[...subs,id];wr('subs6',subs);toast(isSub(id)?'اشتركت في القناة ✓':'اتلغى الاشتراك')}
+function paintSub(){const b=$('#sb'),by=cur&&cur.by,sh=by&&findSh(by);b.style.display=sh?'':'none';const on=sh&&isSub(by);b.classList.toggle('on',!!on);b.textContent=on?'✓ مشترك':'اشترك'}
+$('#sb').onclick=()=>{const by=cur&&cur.by;if(!by||!findSh(by))return;toggleSub(by);paintSub()};
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';const h=b.dataset.nav==='home'?'':b.dataset.nav;if(location.hash.slice(1)===h)render();else location.hash=h;scrollTo(0,0)};
 
 applyUI();
