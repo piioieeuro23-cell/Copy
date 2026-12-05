@@ -187,6 +187,23 @@ a.tag,.tag[data-go]{cursor:pointer}
   .sgl{grid-column:2;grid-row:1/span 3;max-width:none;padding:12px 0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== شورتس بنظام السحب العمودي (زي تيك توك/يوتيوب) ===== */
+#sv{position:fixed;inset:0;z-index:30;background:#000;display:none}
+#sv.on{display:block}
+#svs{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#svs::-webkit-scrollbar{display:none}
+.sl{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
+.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#svh{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;background:#000}
+#svp,#svp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#svg{position:absolute;inset:0;z-index:3}
+#svx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:41;border:0;background:rgba(0,0,0,.45);color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+#svi{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:70px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;pointer-events:none}
+#svi b{display:block;font-size:15px;line-height:1.6;margin-bottom:4px;font-weight:700}
+#svi span{font-size:13px;color:#dbe6ee}
+.dur{position:absolute;right:6px;bottom:6px;z-index:2;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.3;padding:2px 6px;border-radius:5px;direction:ltr;unicode-bidi:isolate;pointer-events:none}
+.dur:empty{display:none}
 </style>
 </head>
 <body>
@@ -204,6 +221,14 @@ a.tag,.tag[data-go]{cursor:pointer}
   <button data-nav="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>السجل</button>
   <button data-nav="shorts"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></svg>شورتس</button>
 </nav>
+<div id="sv">
+  <div id="svs">
+    <div id="svl"></div>
+    <div id="svh"><div id="svp"></div><div id="svg"></div></div>
+  </div>
+  <button id="svx" aria-label="إغلاق">✕</button>
+  <div id="svi"><b id="svt"></b><span id="svn"></span></div>
+</div>
 <div id="toast"></div>
 
 <div id="st"><div class="sheet"><div class="sh-h"><b>المظهر</b><button id="stx" aria-label="إغلاق">✕</button></div><div id="stb"></div></div></div>
@@ -2809,6 +2834,7 @@ const PLAY='<b><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></b>';
 const TQ=['maxresdefault','hq720','sddefault','hqdefault'];
 function tfix(im){const i=+im.dataset.q;if(i>=TQ.length-1){im.remove();return}im.dataset.q=i+1;im.src='https://i.ytimg.com/vi/'+im.dataset.id+'/'+TQ[i+1]+'.jpg'}
 const thumb=(id,big)=>id?`<img loading="lazy" decoding="async" alt="" data-id="${id}" data-q="${big?0:3}" src="https://i.ytimg.com/vi/${id}/${big?TQ[0]:TQ[3]}.jpg" onload="if(this.naturalWidth<=120)tfix(this)" onerror="tfix(this)">`:'';
+const dBadge=id=>`<i class="dur" data-d="${id}"></i>`;
 const ini=sh=>esc(sh.name.replace(/^(الشيخ|الدكتور|د\.|الأستاذ|شيخ)\s*/,'').trim().charAt(0));
 const avatar=sh=>sh.img?`<img src="${esc(sh.img)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${ini(sh)}'))">`:ini(sh);
 const cnt=t=>`${t.c} دورات${t.n?' · '+t.n+' فيديو':''}`;
@@ -2837,7 +2863,7 @@ function needCovers(){
 }
 function lessonRow(l,c,sub){
   const dn=doneSet.has(l.k);
-  return `<div class="ls ${dn?'done':''}" data-go="lesson" data-c="${c.id}" data-k="${esc(l.k)}"><div class="th">${thumb(l.id)}${PLAY}</div>
+  return `<div class="ls ${dn?'done':''}" data-go="lesson" data-c="${c.id}" data-k="${esc(l.k)}"><div class="th">${thumb(l.id)}${PLAY}${dBadge(l.id)}</div>
     <div><div class="lt">${esc(vtitle(l))}</div><div class="lm">${dn?'✓ تم':esc(sub||l.d||'')}</div></div></div>`;
 }
 const empty=t=>`<div class="empty">${t}</div>`;
@@ -2863,15 +2889,15 @@ function chanVideos(id){
   VIDEOS.filter(x=>x.by===id).forEach(x=>{const i=ytId(x.v);add({id:i,t:x.t||'',k:'f:'+i,by:id})});
   return out;
 }
-const shortsGrid=list=>list.length?`<div class="sg9">`+list.map((l,i)=>`<div class="sc9" data-go="short" data-i="${i}"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${l.id}/hqdefault.jpg" onerror="this.remove()"><div class="scap">${esc(vtitle(l))}<br></div></div>`).join('')+`</div>`:empty('لسه مفيش شورتس.');
+const shortsGrid=list=>list.length?`<div class="sg9">`+list.map((l,i)=>`<div class="sc9" data-go="short" data-i="${i}">${thumb(l.id,1)}<div class="scap">${esc(vtitle(l))}<br></div></div>`).join('')+`</div>`:empty('لسه مفيش شورتس.');
 let contL=[];
 function streak(){const d0=new Set(wd);let n=0,d=new Date();if(!d0.has(d.toDateString()))d=new Date(Date.now()-864e5);while(d0.has(d.toDateString())){n++;d=new Date(d-864e5)}return n}
-const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="feed" data-i="${i}"><div class="th big">${thumb(l.id,1)}${PLAY}</div>
+const feedCard=(l,i)=>{const sh=findSh(l.by);return `<div class="vc" data-go="feed" data-i="${i}"><div class="th big">${thumb(l.id,1)}${PLAY}${dBadge(l.id)}</div>
   <div class="vi">${sh?`<div class="av s">${avatar(sh)}</div>`:''}<div><div class="vtt">${esc(vtitle(l))}</div>
   <div class="sub">${sh?esc(sh.name):''}</div></div></div></div>`};
 const shRow=sh=>`<div class="shc" data-go="sheikh" data-id="${sh.id}"><div class="av">${avatar(sh)}</div><div style="flex:1"><b>${esc(sh.name)}</b><div class="sub">${cnt(shStats(sh))}</div></div><button class="sbp ${isSub(sh.id)?'on':''}" data-go="sub" data-id="${sh.id}">${isSub(sh.id)?'✓ مشترك':'اشترك'}</button></div>`;
 let rT=0;
-function render(){clearTimeout(rT);rT=setTimeout(()=>{drawView();needCovers()},180)}
+function render(){clearTimeout(rT);rT=setTimeout(()=>{drawView();needCovers();needDurs()},180)}
 let lastHTML='';
 const viewSetter=()=>({set innerHTML(h){if(h!==lastHTML){lastHTML=h;$('#view').innerHTML=h}}});
 function drawView(){
@@ -2935,7 +2961,7 @@ function drawView(){
     let h='',ld='';
     histL.forEach((x,i)=>{const d=dayLabel(x.at);if(d!==ld){h+=`<div class="sg">${d}</div>`;ld=d}
       const sh=findSh(x.by),p=x.dur?Math.min(100,Math.round(x.pos/x.dur*100)):0;
-      h+=`<div class="ls" data-go="hist" data-i="${i}"><div class="th">${thumb(x.id)}${PLAY}${p?`<i class="hp" style="width:${p}%"></i>`:''}</div><div style="flex:1"><div class="lt">${esc(x.t||'فيديو')}</div><div class="lm">${sh?esc(sh.name):''}${x.short?(sh?' · ':'')+'شورت':''}</div></div><button class="hx" data-go="hdel" data-id="${x.id}" aria-label="حذف">✕</button></div>`});
+      h+=`<div class="ls" data-go="hist" data-i="${i}"><div class="th">${thumb(x.id)}${PLAY}${dBadge(x.id)}${p?`<i class="hp" style="width:${p}%"></i>`:''}</div><div style="flex:1"><div class="lt">${esc(x.t||'فيديو')}</div><div class="lm">${sh?esc(sh.name):''}${x.short?(sh?' · ':'')+'شورت':''}</div></div><button class="hx" data-go="hdel" data-id="${x.id}" aria-label="حذف">✕</button></div>`});
     V.innerHTML=`<div class="narrow"><div class="rowh"><b>${histL.length} فيديو</b><button class="chp" data-go="hclear">مسح السجل</button></div><section class="wk">${h}</section></div>`;
     return;
   }
@@ -2953,7 +2979,7 @@ function drawView(){
   contL=hist.filter(h=>h.dur&&h.pos>15&&h.pos<h.dur-20).slice(0,8);
   const sk=streak();
   V.innerHTML=(sk>=2?`<div class="streak">🔥 ${nf(sk)} أيام متتالية — بارك الله في استمرارك</div>`:'')+
-    (contL.length?`<div class="rowh"><b>كمّل المشاهدة</b></div><div class="strip2">${contL.map((h,i)=>`<div class="cw" data-go="cont" data-i="${i}"><div class="th">${thumb(h.id)}${PLAY}<i class="hp" style="width:${Math.round(h.pos/h.dur*100)}%"></i></div><div class="cwt">${esc(h.t||'فيديو')}</div></div>`).join('')}</div>`:'')+
+    (contL.length?`<div class="rowh"><b>كمّل المشاهدة</b></div><div class="strip2">${contL.map((h,i)=>`<div class="cw" data-go="cont" data-i="${i}"><div class="th">${thumb(h.id)}${PLAY}${dBadge(h.id)}<i class="hp" style="width:${Math.round(h.pos/h.dur*100)}%"></i></div><div class="cwt">${esc(h.t||'فيديو')}</div></div>`).join('')}</div>`:'')+
     `<div class="rowh"><b>مقترح لك</b><button class="ib on" style="width:44px;height:44px" data-go="shuffle" aria-label="تحديث">↻</button></div>`+
     (feedL.length?gridOf(feedL.map(feedCard)):empty('لسه مفيش فيديوهات.<br>ضيف دورات أو VIDEOS في أول الكود.'));
 }
@@ -2961,7 +2987,7 @@ function drawView(){
 /* ---------- تنقّل ---------- */
 let tm;$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
 $('#bk').onclick=()=>{const q=$('#q');if(q.value){q.value='';render();return}if(navd&&history.length>1){history.back();return}const to=$('#bk').dataset.to;location.hash=to==='#'?'':to};
-window.addEventListener('hashchange',()=>{$('#q').value='';render();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{closeSV();$('#q').value='';render();scrollTo(0,0)});
 $('#view').onclick=e=>{
   const r=e.target.closest('[data-go]');if(!r)return;const g=r.dataset.go;
   if(g==='sub'){toggleSub(r.dataset.id);render();return}
@@ -2982,6 +3008,62 @@ $('#view').onclick=e=>{
 /* ============================================================
    المشغّل
    ============================================================ */
+
+/* ============================================================
+   الشورتس بنظام السحب العمودي
+   ============================================================ */
+let svL=[],svCur=-1,svT=0,svPlayer=null;
+function openSV(i){
+  svL=flat.slice();
+  $('#svl').innerHTML=svL.map(()=>'<div class="sl"></div>').join('');
+  $('#sv').classList.add('on');
+  const s=$('#svs');svCur=-1;
+  s.scrollTop=i*s.clientHeight;
+  svGo(i);
+}
+function svGo(i){
+  if(!svL.length||i<0||i>=svL.length||i===svCur)return;
+  svCur=i;
+  const s=$('#svs'),h=s.clientHeight,l=svL[i],slides=$('#svl').children;
+  $('#svh').style.top=(i*h)+'px';
+  for(let j=Math.max(0,i-1);j<=Math.min(svL.length-1,i+2);j++){
+    const sl=slides[j];
+    if(sl&&!sl.firstChild)sl.innerHTML=thumb(svL[j].id,1);
+  }
+  $('#svt').textContent=vtitle(l);
+  const sh=findSh(l.by);$('#svn').textContent=sh?sh.name:'';
+  hTouch(l);
+  ensureYT(()=>{
+    if(svPlayer&&svPlayer.loadVideoById){svPlayer.loadVideoById(l.id);return}
+    svPlayer=new YT.Player('svp',{videoId:l.id,
+      playerVars:{autoplay:1,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,disablekb:1,fs:0},
+      events:{onStateChange:ev=>{if(ev.data===0){const s=$('#svs');s.scrollTo({top:(svCur+1)*s.clientHeight,behavior:'smooth'})}}}});
+  });
+}
+function closeSV(){
+  if(!$('#sv').classList.contains('on'))return;
+  $('#sv').classList.remove('on');
+  try{svPlayer&&svPlayer.stopVideo()}catch(e){}
+  svCur=-1;
+}
+$('#svs').addEventListener('scroll',()=>{
+  clearTimeout(svT);
+  svT=setTimeout(()=>{const s=$('#svs');svGo(Math.round(s.scrollTop/s.clientHeight))},100);
+},{passive:true});
+$('#svg').onclick=()=>{
+  try{const st=svPlayer.getPlayerState();st===1?svPlayer.pauseVideo():svPlayer.playVideo()}catch(e){}
+};
+$('#svx').onclick=closeSV;
+
+/* ---------- مدة الفيديوهات ----------
+   المدة بتتسجل تلقائي لما الفيديو يتشغل (في السجل)، والبادج بيقرأها من السجل بس */
+const fmtDur=s=>{if(!(s>0))return '';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=Math.floor(s%60),p=n=>String(n).padStart(2,'0');return h?`${h}:${p(m)}:${p(c)}`:`${m}:${p(c)}`};
+const histDur=id=>{const h=hist.find(x=>x.id===id&&x.dur);return h?h.dur:0};
+function needDurs(){
+  document.querySelectorAll('.dur[data-d]').forEach(el=>{el.textContent=fmtDur(histDur(el.dataset.d))});
+}
+try{localStorage.removeItem('dur7')}catch(e){}
+
 let sugL=[],apt;
 function buildSug(l,course){
   const seen=new Set([l.id]),out=[],add=(x,e)=>{if(x.id&&!seen.has(x.id)&&!sho[x.id]){seen.add(x.id);out.push(Object.assign({},x,e||{}))}};
@@ -2997,6 +3079,7 @@ function paintSug(l){
 }
 function open(i){
   if(i<0||i>=flat.length)return;
+  if(flat[i].short){openSV(i);return}
   clearTimeout(apt);
   if(!curC&&!flat[i].short){const l0=flat[i];sugL=buildSug(l0);flat=[l0].concat(sugL);i=0}
   saveProg();idx=i;const l=flat[i];cur=l;
@@ -3035,7 +3118,7 @@ $('#shr').onclick=async()=>{const l=flat[idx],u='https://youtu.be/'+l.id;try{if(
 $('#nx').onclick=$('#nx2').onclick=()=>open(idx+1);$('#pv').onclick=()=>open(idx-1);
 $('#rp').onclick=()=>{$('#end').classList.remove('on');player.seekTo(0);player.playVideo()};
 $('#dn').onclick=()=>{const k=flat[idx].k;doneSet.has(k)?doneSet.delete(k):doneSet.add(k);saveDone();syncDn()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#m').classList.contains('on'))closeM();else $('#st').classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sv').classList.contains('on')){closeSV();return}if(e.key==='Escape'){if($('#m').classList.contains('on'))closeM();else $('#st').classList.remove('on')}});
 
 /* ============================================================
    المظهر
