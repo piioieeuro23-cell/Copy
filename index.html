@@ -195,11 +195,21 @@ a.tag,.tag[data-go]{cursor:pointer}
 .svhd{position:absolute;left:0;right:0;top:0;height:100%;background:#000;overflow:hidden;will-change:transform}
 .svhd>div{position:absolute;inset:0}
 .svhd iframe{position:absolute;left:0;width:100%;top:0;height:100%;border:0}
-#svg{position:absolute;left:0;right:0;top:0;bottom:90px;z-index:3}
+#svg{position:absolute;left:0;right:0;top:0;bottom:72px;z-index:3}
 #svx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:41;border:0;background:rgba(0,0,0,.45);color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
-#svi{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;padding:0 16px;color:#fff;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#svi{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;padding:0 16px;color:#fff;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 #svi b{display:block;font-size:15px;line-height:1.6;margin-bottom:4px;font-weight:700}
 #svi span{font-size:13px;color:#dbe6ee}
+#svbar{position:fixed;left:0;right:0;bottom:0;z-index:42;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.65));color:#fff;touch-action:none;direction:ltr}
+#svtr{position:relative;height:24px;display:flex;align-items:center;cursor:pointer}
+#svtr:before{content:'';position:absolute;left:0;right:0;height:3px;background:rgba(255,255,255,.35);border-radius:3px}
+#svfl{position:absolute;left:0;top:50%;margin-top:-1.5px;height:3px;width:0;background:#e53935;border-radius:3px;pointer-events:none}
+#svrow{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-top:2px}
+#svgear{border:0;background:transparent;color:#fff;font-size:20px;padding:2px 8px;cursor:pointer}
+#svmenu{position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:43;background:rgba(20,20,20,.94);color:#fff;border-radius:12px;padding:6px;display:none;min-width:150px;direction:ltr}
+#svmenu.on{display:block}
+#svmenu button{display:block;width:100%;border:0;background:transparent;color:#fff;padding:9px 12px;font-size:14px;border-radius:8px;cursor:pointer;text-align:left}
+#svmenu button.on{background:rgba(255,255,255,.15);font-weight:700}
 .dur{position:absolute;right:6px;bottom:6px;z-index:2;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;font-weight:600;font-style:normal;line-height:1.3;padding:2px 6px;border-radius:5px;direction:ltr;unicode-bidi:isolate;pointer-events:none}
 .dur:empty{display:none}
 </style>
@@ -228,6 +238,11 @@ a.tag,.tag[data-go]{cursor:pointer}
   </div>
   <button id="svx" aria-label="إغلاق">✕</button>
   <div id="svi"><b id="svt"></b><span id="svn"></span></div>
+  <div id="svbar">
+    <div id="svtr"><i id="svfl"></i></div>
+    <div id="svrow"><span id="svtm">0:00 / 0:00</span><button id="svgear" aria-label="الجودة">⚙</button></div>
+  </div>
+  <div id="svmenu"></div>
 </div>
 <div id="toast"></div>
 
@@ -3054,7 +3069,7 @@ function svLoadSlot(k,n,play){
   ensureYT(()=>{
     if(svPl[k]||svSlot[k]<0)return;
     svPl[k]=new YT.Player('svp'+k,{videoId:svL[svSlot[k]].id,
-      playerVars:{autoplay:play?1:0,controls:1,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0},
+      playerVars:{autoplay:play?1:0,controls:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,fs:0,disablekb:1},
       events:{onStateChange:ev=>{if(ev.data===0&&svSlot[k]===svCur)svStep(1,false)}}});
   });
 }
@@ -3075,19 +3090,59 @@ function svStep(dir,fromDrag){
   const j=svCur+dir;
   if(svBusy||j<0||j>=svL.length)return false;
   svBusy=true;sdir=dir;
+  const old=svCur;
   svSetAll(-dir*svH(),true,280);
-  setTimeout(()=>{svShow(j);svSetAll(0,false);svBusy=false},290);
+  setTimeout(()=>{svShow(j);try{svPl[svSlotOf(old)].pauseVideo()}catch(e){}svSetAll(0,false);svBusy=false},290);
   return true;
 }
+const svFmt=s=>{s=Math.floor(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let svTimer=null;
+function svTick(){
+  const p=svPl[svSlotOf(svCur)];if(!p||!p.getDuration)return;
+  try{const d=p.getDuration()||0,c=p.getCurrentTime()||0;
+    $('#svfl').style.width=(d?Math.min(100,c/d*100):0)+'%';
+    $('#svtm').textContent=svFmt(c)+' / '+svFmt(d);}catch(e){}
+}
+function svSeekAt(x){
+  const r=$('#svtr').getBoundingClientRect(),f=Math.min(1,Math.max(0,(x-r.left)/r.width)),p=svPl[svSlotOf(svCur)];
+  try{const d=p.getDuration()||0;p.seekTo(f*d,true);$('#svfl').style.width=(f*100)+'%'}catch(e){}
+}
+const svQNames={hd2160:'2160p',hd1440:'1440p',hd1080:'1080p',hd720:'720p',large:'480p',medium:'360p',small:'240p',tiny:'144p'};
+$('#svtr').addEventListener('click',e=>svSeekAt(e.clientX));
+$('#svtr').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+$('#svtr').addEventListener('touchmove',e=>{e.stopPropagation();e.preventDefault();svSeekAt(e.touches[0].clientX)},{passive:false});
+['touchstart','touchmove','touchend'].forEach(t=>{
+  $('#svbar').addEventListener(t,e=>e.stopPropagation(),{passive:t!=='touchmove'});
+  $('#svmenu').addEventListener(t,e=>e.stopPropagation(),{passive:t!=='touchmove'});
+});
+$('#svgear').onclick=e=>{
+  e.stopPropagation();
+  const m=$('#svmenu');
+  if(m.classList.contains('on')){m.classList.remove('on');return}
+  const p=svPl[svSlotOf(svCur)];let q=[],cur='';
+  try{q=(p.getAvailableQualityLevels()||[]).filter(x=>svQNames[x]);cur=p.getPlaybackQuality()}catch(err){}
+  m.innerHTML=q.length?q.map(x=>`<button data-q="${x}" class="${x===cur?'on':''}">${svQNames[x]}</button>`).join('')
+    :'<button>الجودة بتتحمل… شغّل الفيديو الأول</button>';
+  m.classList.add('on');
+};
+$('#svmenu').onclick=e=>{
+  const b=e.target.closest('[data-q]');if(!b)return;
+  try{svPl[svSlotOf(svCur)].setPlaybackQuality(b.dataset.q)}catch(err){}
+  $('#svmenu').classList.remove('on');
+};
+
 function openSV(i){
   svL=flat.slice();svSlot.fill(-1);svBusy=false;svCur=i;
   $('#sv').classList.add('on');
   svShow(i);
   svSetAll(0,false);
+  clearInterval(svTimer);svTimer=setInterval(svTick,400);
 }
 function closeSV(){
   if(!$('#sv').classList.contains('on'))return;
   $('#sv').classList.remove('on');
+  $('#svmenu').classList.remove('on');
+  clearInterval(svTimer);
   svPl.forEach(p=>{try{p&&p.pauseVideo()}catch(e){}});
   svCur=-1;svBusy=false;
 }
