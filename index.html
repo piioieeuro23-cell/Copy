@@ -195,8 +195,9 @@ a.tag,.tag[data-go]{cursor:pointer}
 #svs::-webkit-scrollbar{display:none}
 .sl{position:relative;height:100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000}
 .sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#svh{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;background:#000}
-#svp,#svp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#svh{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;background:#000;overflow:hidden}
+#svp{position:absolute;inset:0}
+#svh iframe{position:absolute;left:0;width:100%;top:-70px;height:calc(100% + 140px);border:0}
 #svg{position:absolute;inset:0;z-index:3}
 #svx{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:41;border:0;background:rgba(0,0,0,.45);color:#fff;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
 #svi{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:70px 16px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;pointer-events:none}
@@ -2972,7 +2973,7 @@ function drawView(){
     return;
   }
   if(t==='shorts'){
-    setHead('شورتس','');shortsL=buildShorts();V.innerHTML=shortsGrid(shortsL);
+    setHead('شورتس','');shortsL=buildShorts();if(autoSV){autoSV=false;flat=shortsL;curC=null;V.innerHTML=shortsGrid(shortsL);openSV(0);return}V.innerHTML=shortsGrid(shortsL);
     return;
   }
   setHead('دوراتي','');feedL=buildFeed();warm(3);
@@ -3012,10 +3013,10 @@ $('#view').onclick=e=>{
 /* ============================================================
    الشورتس بنظام السحب العمودي
    ============================================================ */
-let svL=[],svCur=-1,svT=0,svPlayer=null;
+let svL=[],svCur=-1,svT=0,svPlayer=null,autoSV=false;
 function openSV(i){
   svL=flat.slice();
-  $('#svl').innerHTML=svL.map(()=>'<div class="sl"></div>').join('');
+  const hh=$('#svs').clientHeight;$('#svl').innerHTML=svL.map(()=>'<div class="sl" style="height:'+hh+'px"></div>').join('');
   $('#sv').classList.add('on');
   const s=$('#svs');svCur=-1;
   s.scrollTop=i*s.clientHeight;
@@ -3188,7 +3189,7 @@ const isSub=id=>subs.includes(id);
 function toggleSub(id){subs=isSub(id)?subs.filter(x=>x!==id):[...subs,id];wr('subs6',subs);toast(isSub(id)?'اشتركت في القناة ✓':'اتلغى الاشتراك')}
 function paintSub(){const b=$('#sb'),by=cur&&cur.by,sh=by&&findSh(by);b.style.display=sh?'':'none';const on=sh&&isSub(by);b.classList.toggle('on',!!on);b.textContent=on?'✓ مشترك':'اشترك'}
 $('#sb').onclick=()=>{const by=cur&&cur.by;if(!by||!findSh(by))return;toggleSub(by);paintSub()};
-document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';const h=b.dataset.nav==='home'?'':b.dataset.nav;if(location.hash.slice(1)===h)render();else location.hash=h;scrollTo(0,0)};
+document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';const h=b.dataset.nav==='home'?'':b.dataset.nav;autoSV=h==='shorts';if(location.hash.slice(1)===h)render();else location.hash=h;scrollTo(0,0)};
 
 applyUI();
 render();
